@@ -850,6 +850,16 @@
             Your daily attempt counts and previous expedition runs are stored locally on your device and are never sold or shared with third parties.
           </p>
         </div>
+
+        <div class="bg-[#FCF9F2] border border-[#D8C9AE] rounded-2xl p-3 space-y-2">
+          <div class="font-extrabold uppercase tracking-wider text-[10px] text-[#8C3B1D]">🐞 Found an Issue?</div>
+          <p>
+            Spotted a broken link, layout glitch, or strange behavior? Send a quick report and we'll look into it!
+          </p>
+          <a id="reportBugLink" href="mailto:questfortheweekend@gmail.com?subject=Bug%20Report%20-%20Wikiclix" class="w-full btn-tactile btn-parchment py-2 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 no-underline">
+            <span>🐞 Report a Bug</span>
+          </a>
+        </div>
       </div>
 
       <div class="bg-[#EFE5D1] border-t border-[#D8C9AE] px-4 py-3">
@@ -1035,7 +1045,8 @@
       confirmQuitBtn: document.getElementById('confirmQuitBtn'),
       aboutModal: document.getElementById('aboutModal'),
       closeAboutBtn: document.getElementById('closeAboutBtn'),
-      doneAboutBtn: document.getElementById('doneAboutBtn')
+      doneAboutBtn: document.getElementById('doneAboutBtn'),
+      reportBugLink: document.getElementById('reportBugLink')
     };
 
     // =========================================================================
@@ -2353,6 +2364,7 @@
       el.copyResultBtn.addEventListener('click', () => {
         copyShareText(buildShareSummaryText(true));
       });
+
       el.playAgainMenuBtn.addEventListener('click', () => {
         el.victoryModal.classList.add('hidden');
         refreshDailyMenuCard();
@@ -2364,7 +2376,19 @@
       el.shareQuitBtn.addEventListener('click', () => abandonCurrentRun(true));
       el.confirmQuitBtn.addEventListener('click', () => abandonCurrentRun(false));
 
-      el.footerAboutBtn.addEventListener('click', () => el.aboutModal.classList.remove('hidden'));
+      el.footerAboutBtn.addEventListener('click', () => {
+        if (el.reportBugLink) {
+          const subject = encodeURIComponent('Bug Report - Wikiclix');
+          const routeInfo = state.startTitle && state.targetTitle
+            ? `${state.startTitle} -> ${state.targetTitle} (Current: ${state.currentTitle || state.startTitle}, Clicks: ${state.clicks})`
+            : 'Menu / Not in active run';
+          const body = encodeURIComponent(
+            `Hi Quest for the Weekend,\n\nDescribe what happened:\n\n\n--- Diagnostics ---\nMode: ${state.mode}\nRoute: ${routeInfo}\nScreen: ${window.innerWidth}x${window.innerHeight}\nBrowser: ${navigator.userAgent}`
+          );
+          el.reportBugLink.href = `mailto:questfortheweekend@gmail.com?subject=${subject}&body=${body}`;
+        }
+        el.aboutModal.classList.remove('hidden');
+      });
       el.closeAboutBtn.addEventListener('click', () => el.aboutModal.classList.add('hidden'));
       el.doneAboutBtn.addEventListener('click', () => el.aboutModal.classList.add('hidden'));
 
