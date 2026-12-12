@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-title" content="Wikiclix" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='%23F6EEDB' stroke='%23D99B26' stroke-width='4'/%3E%3Ctext x='32' y='35' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='32' fill='%2318120D'%3EW%3C/text%3E%3Cpath d='M2 33 Q20 28 33 32 Q48 35 62 31 L62 62 L2 62 Z' fill='%23537E56'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23F6EEDB'/%3E%3Ctext x='32' y='35' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='32' fill='%2318120D'%3EW%3C/text%3E%3Cpath d='M0 33 Q20 28 33 32 Q48 35 64 31 L64 64 L0 64 Z' fill='%23537E56'/%3E%3C/svg%3E" />
-  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Wikiclix%22%2C%22short_name%22%3A%22Wikiclix%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23F3ECE0%22%2C%22theme_color%22%3A%22%232B241D%22%7D" />
+  <link id="pwaManifestLink" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Wikiclix%22%2C%22short_name%22%3A%22Wikiclix%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23F3ECE0%22%2C%22theme_color%22%3A%22%232B241D%22%7D" />
   <title>Wikiclix — Wikipedia Trail Puzzle</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -2373,6 +2373,49 @@
       const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
       const isIosDevice = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
 
+      // Generate real PNG icons + Blob Web Manifest so Chrome/Edge/Android enable native 1-click Install
+      try {
+        const makePngIcon = (size) => {
+          const c = document.createElement('canvas');
+          c.width = size;
+          c.height = size;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#F6EEDB';
+          ctx.fillRect(0, 0, size, size);
+          ctx.fillStyle = '#537E56';
+          ctx.fillRect(0, size * 0.54, size, size * 0.46);
+          ctx.fillStyle = '#18120D';
+          ctx.font = `700 ${Math.round(size * 0.48)}px Georgia, serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('W', size * 0.5, size * 0.36);
+          ctx.strokeStyle = '#D99B26';
+          ctx.lineWidth = Math.max(4, Math.round(size * 0.04));
+          ctx.strokeRect(ctx.lineWidth / 2, ctx.lineWidth / 2, size - ctx.lineWidth, size - ctx.lineWidth);
+          return c.toDataURL('image/png');
+        };
+        const manifestObj = {
+          name: 'Wikiclix — Wikipedia Trail Puzzle',
+          short_name: 'Wikiclix',
+          start_url: window.location.href,
+          scope: window.location.origin + window.location.pathname.replace(/[^/]*$/, ''),
+          display: 'standalone',
+          background_color: '#F3ECE0',
+          theme_color: '#2B241D',
+          icons: [
+            { src: makePngIcon(192), sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+            { src: makePngIcon(512), sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          ]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const manifestLink = document.getElementById('pwaManifestLink');
+        if (manifestLink) {
+          manifestLink.href = URL.createObjectURL(manifestBlob);
+        }
+      } catch (e) {
+        // Fallback to static data manifest
+      }
+
       if (el.installAppBtn) {
         if (isStandalone || isNativeAppWrapper()) {
           el.installAppBtn.classList.add('hidden');
@@ -2400,7 +2443,7 @@
           } else if (isIosDevice) {
             showToast('📲 Tap Share ⬆️ at the bottom, then "Add to Home Screen"!', 4500);
           } else {
-            showToast('📲 Click the Install icon in your address bar (or browser menu ⋮ → Cast, save, and share → Install page as app)!', 5000);
+            showToast('📲 In Chrome: click the ⋮ menu (top-right) → Cast, save, and share → Install page as app…', 5500);
           }
         });
       }
