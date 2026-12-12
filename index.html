@@ -1,0 +1,2446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#2B241D" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Wikiclix" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='%23F6EEDB' stroke='%23D99B26' stroke-width='4'/%3E%3Ctext x='32' y='35' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='32' fill='%2318120D'%3EW%3C/text%3E%3Cpath d='M2 33 Q20 28 33 32 Q48 35 62 31 L62 62 L2 62 Z' fill='%23537E56'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23F6EEDB'/%3E%3Ctext x='32' y='35' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='32' fill='%2318120D'%3EW%3C/text%3E%3Cpath d='M0 33 Q20 28 33 32 Q48 35 64 31 L64 64 L0 64 Z' fill='%23537E56'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Wikiclix%22%2C%22short_name%22%3A%22Wikiclix%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23F3ECE0%22%2C%22theme_color%22%3A%22%232B241D%22%7D" />
+  <title>Wikiclix — Wikipedia Trail Puzzle</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Libre+Baskerville:wght@700&family=Newsreader:opsz,wght@6..72,600;6..72,700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #F3ECE0;
+      --bg-card: #FCF9F2;
+      --bg-header: #2B241D;
+      --ink-primary: #241E18;
+      --ink-muted: #6B5E50;
+      --accent-brass: #D99B26;
+      --accent-terracotta: #C25934;
+      --accent-sage: #3B6E52;
+      --border-warm: #D8C9AE;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hidden { display: none !important; }
+    .fixed { position: fixed; }
+    .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
+    .flex { display: flex; }
+    .flex-col { flex-direction: column; }
+    .items-center { align-items: center; }
+    .justify-center { justify-content: center; }
+    .justify-between { justify-content: space-between; }
+
+    .safe-top {
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+
+    .safe-bottom {
+      padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    .app-scroll-pane {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+    }
+
+    .font-serif-editorial {
+      font-family: 'Newsreader', Georgia, serif;
+    }
+
+    .btn-tactile {
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
+    }
+    .btn-tactile:active:not(:disabled) {
+      transform: translateY(2px);
+    }
+    .btn-tactile:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-brass {
+      background: linear-gradient(180deg, #E5AA36 0%, #C98A18 100%);
+      color: #1F170E;
+      box-shadow: 0 3px 0 #8F5F0B, 0 5px 10px rgba(36, 30, 24, 0.16);
+      border: 1px solid #F2C363;
+    }
+    .btn-brass:active:not(:disabled) {
+      box-shadow: 0 1px 0 #8F5F0B;
+    }
+
+    .btn-sage {
+      background: linear-gradient(180deg, #488061 0%, #315D45 100%);
+      color: #FAF6EE;
+      box-shadow: 0 3px 0 #1E3D2C, 0 5px 10px rgba(36, 30, 24, 0.16);
+      border: 1px solid #639E7D;
+    }
+    .btn-sage:active:not(:disabled) {
+      box-shadow: 0 1px 0 #1E3D2C;
+    }
+
+    .btn-terracotta {
+      background: linear-gradient(180deg, #D46942 0%, #B34B26 100%);
+      color: #FAF6EE;
+      box-shadow: 0 3px 0 #7C3014, 0 5px 10px rgba(36, 30, 24, 0.16);
+      border: 1px solid #E88764;
+    }
+    .btn-terracotta:active:not(:disabled) {
+      box-shadow: 0 1px 0 #7C3014;
+    }
+
+    .btn-parchment {
+      background: linear-gradient(180deg, #FFFDF9 0%, #EDE3D1 100%);
+      color: #2B241D;
+      box-shadow: 0 3px 0 #BFA988, 0 4px 8px rgba(36, 30, 24, 0.1);
+      border: 1px solid #D5C4A7;
+    }
+    .btn-parchment:active:not(:disabled) {
+      box-shadow: 0 1px 0 #BFA988;
+    }
+
+    .wiki-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .wiki-scroll::-webkit-scrollbar-track {
+      background: #EFE7D8;
+      border-radius: 999px;
+    }
+    .wiki-scroll::-webkit-scrollbar-thumb {
+      background: #C4B296;
+      border-radius: 999px;
+    }
+
+    .wiki-reader {
+      font-size: 0.98rem;
+      line-height: 1.65;
+      color: #241E18;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+    .wiki-reader p {
+      margin-bottom: 0.95rem;
+    }
+    .wiki-reader h2 {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 1.38rem;
+      font-weight: 700;
+      margin-top: 1.5rem;
+      margin-bottom: 0.6rem;
+      padding-bottom: 0.25rem;
+      border-bottom: 2px solid #E5D9C3;
+      color: #1F1913;
+    }
+    .wiki-reader h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-top: 1.15rem;
+      margin-bottom: 0.45rem;
+      color: #352B21;
+    }
+    .wiki-reader h4 {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin-top: 0.9rem;
+      margin-bottom: 0.35rem;
+    }
+    .wiki-reader ul, .wiki-reader ol {
+      margin-left: 1.35rem;
+      margin-bottom: 0.95rem;
+    }
+    .wiki-reader ul {
+      list-style-type: disc;
+    }
+    .wiki-reader ol {
+      list-style-type: decimal;
+    }
+    .wiki-reader li {
+      margin-bottom: 0.3rem;
+    }
+    .wiki-reader a.wiki-playable-link {
+      display: inline;
+      background-color: #EEF5FF;
+      color: #173F9C;
+      border: 1px solid #B6CCF5;
+      box-shadow: 0 1.5px 0 #95B4EB;
+      text-decoration: none;
+      font-weight: 600;
+      border-radius: 6px;
+      padding: 1px 6px;
+      margin: 0 1px;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+      transition: background-color 0.12s ease, color 0.12s ease, box-shadow 0.08s ease;
+    }
+    .wiki-reader a.wiki-playable-link:hover {
+      background-color: #DBEAFE;
+      color: #102C73;
+      border-color: #8EB2F0;
+    }
+    .wiki-reader a.wiki-playable-link:active {
+      background-color: #BFDBFE;
+      box-shadow: 0 0 0 #95B4EB;
+    }
+    .wiki-reader a.wiki-target-link {
+      background-color: #FEF3C7;
+      color: #854008;
+      border: 1px solid #E5B94C;
+      box-shadow: 0 1.5px 0 #C49324;
+      font-weight: 800;
+    }
+    .wiki-reader span.wiki-dead-link {
+      color: #6B5E50;
+    }
+
+    .wiki-reader table.infobox,
+    .wiki-reader table.wikitable,
+    .wiki-reader table.sidebar {
+      width: 100% !important;
+      max-width: 100% !important;
+      float: none !important;
+      margin: 0.9rem 0 !important;
+      border-collapse: collapse;
+      background-color: #F7F1E5;
+      border: 1px solid #D8C9AE;
+      border-radius: 12px;
+      overflow: hidden;
+      font-size: 0.85rem;
+      display: block;
+      overflow-x: auto;
+    }
+    .wiki-reader table th,
+    .wiki-reader table td {
+      padding: 0.45rem 0.6rem;
+      border: 1px solid #E2D5BE;
+      vertical-align: top;
+      text-align: left;
+    }
+    .wiki-reader table th {
+      background-color: #EFE5D1;
+      font-weight: 700;
+    }
+    .wiki-reader .thumb,
+    .wiki-reader figure {
+      float: none !important;
+      margin: 0.85rem 0 !important;
+      padding: 0.5rem;
+      background: #F7F1E5;
+      border: 1px solid #DFD2BA;
+      border-radius: 12px;
+      max-width: 100%;
+    }
+    .wiki-reader img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+      display: block;
+      margin: 0 auto;
+    }
+    .wiki-reader .thumbcaption,
+    .wiki-reader figcaption {
+      font-size: 0.8rem;
+      color: #5E5144;
+      margin-top: 0.4rem;
+      text-align: center;
+    }
+    .wiki-reader blockquote {
+      border-left: 3px solid #D99B26;
+      padding-left: 0.85rem;
+      margin: 0.85rem 0;
+      color: #4B3F33;
+      font-style: italic;
+    }
+
+    .wiki-reader .mw-editsection,
+    .wiki-reader sup.reference,
+    .wiki-reader .reflist,
+    .wiki-reader .navbox,
+    .wiki-reader .vertical-navbox,
+    .wiki-reader .sistersitebox,
+    .wiki-reader .metadata,
+    .wiki-reader .ambox,
+    .wiki-reader .hatnote,
+    .wiki-reader .shortdescription,
+    .wiki-reader .mw-empty-elt,
+    .wiki-reader style,
+    .wiki-reader script {
+      display: none !important;
+    }
+
+    mark.find-highlight {
+      background-color: #FDE047;
+      color: #1F1913;
+      padding: 0 2px;
+      border-radius: 3px;
+      font-weight: 700;
+    }
+    mark.find-highlight.active-match {
+      background-color: #F97316;
+      color: #FFFFFF;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.94) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop-in {
+      animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes sheetUp {
+      0% { opacity: 0; transform: translateY(24px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .animate-sheet-up {
+      animation: sheetUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Confetti & Minesweeper Celebration Overlay Canvas -->
+  <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-[120] hidden"></canvas>
+
+  <!-- Toast Banner -->
+  <div id="toastBanner" style="top: calc(0.75rem + env(safe-area-inset-top, 0px));" class="fixed left-1/2 -translate-x-1/2 z-[110] pointer-events-none opacity-0 transition-opacity duration-200 w-[92%] max-w-md">
+    <div id="toastContent" class="bg-[#241E18] text-[#FAF6EE] border border-[#D99B26] shadow-xl rounded-2xl px-4 py-2.5 text-center text-xs sm:text-sm font-semibold">
+      Notice
+    </div>
+  </div>
+
+  <!-- Top Expedition HUD (Native App Top Bar) -->
+  <header class="shrink-0 z-40 bg-[#2B241D] text-[#FAF6EE] border-b-2 border-[#473B2F] shadow-md safe-top">
+    <div class="max-w-3xl mx-auto px-3 py-2 sm:px-4 sm:py-2.5 space-y-2">
+      <!-- Row 1: Brand / Quit Button & Telemetry -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 text-left">
+          <button id="openMenuBtn" type="button" class="relative w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-b from-[#FFFDF7] to-[#EFE5D1] border-2 border-[#D99B26] shadow-md flex items-center justify-center shrink-0 overflow-visible active:translate-y-0.5 transition-transform focus:outline-none" title="Abandon / Quit Expedition">
+            <svg viewBox="0 0 64 64" class="w-full h-full overflow-visible" aria-hidden="true">
+              <defs>
+                <clipPath id="hudTileClip">
+                  <rect x="2" y="2" width="60" height="60" rx="10" />
+                </clipPath>
+              </defs>
+              <g clip-path="url(#hudTileClip)">
+                <rect x="2" y="2" width="60" height="60" fill="#F6EEDB" />
+                <text x="32" y="34.5" text-anchor="middle" font-family="'Libre Baskerville', 'Linux Libertine', Georgia, serif" font-weight="700" font-size="31" fill="#18120D" letter-spacing="-1.5">W</text>
+                <path d="M2 31 Q20 27 33 30.5 Q48 34 62 29.5 L62 62 L2 62 Z" fill="#6F9A6E" />
+                <path d="M2 36 Q24 31.5 42 35 Q54 37.5 62 35 L62 62 L2 62 Z" fill="#537E56" />
+                <path d="M31 30 C30 35, 36 39, 28 45 C20 51, 23 57, 19 62 L39 62 C36 56, 33 51, 36 45 C39 39, 34 34, 33 30 Z" fill="#D5B17A" />
+                <path d="M32 30.5 C31.5 35, 35 39, 29.5 45 C24 51, 27 56, 26 62" fill="none" stroke="#8C6232" stroke-width="1.4" stroke-dasharray="2.5 2.5" stroke-linecap="round" />
+              </g>
+              <rect x="2" y="2" width="60" height="60" rx="10" fill="none" stroke="#D99B26" stroke-width="2" />
+              <g transform="translate(38, 37) scale(0.95)">
+                <path d="M7 2 C7 0.8 9 0.8 9 2 L9 10 L11 10 C12.2 10 13 10.8 13 11.8 L13 12.2 C14.2 12.2 15 13 15 14 L15 14.5 C16.2 14.5 17 15.3 17 16.5 L17 20 C17 23.5 14.5 26 11 26 L7.5 26 C4.5 26 2.5 24 1.5 21 L0.2 17.5 C-0.3 16.2 0.8 15 2.1 15.4 L5 16.5 L5 2 C5 0.8 7 0.8 7 2 Z" fill="#F5B82E" stroke="#241E18" stroke-width="1.8" stroke-linejoin="round" />
+              </g>
+            </svg>
+          </button>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-extrabold tracking-tight text-base sm:text-lg text-[#FAF6EE] leading-none select-none">Wiki</span>
+              <button type="button" data-clix-fidget class="btn-tactile btn-brass font-extrabold text-xs sm:text-sm px-2 py-0.5 rounded-md leading-none cursor-pointer select-none focus:outline-none" aria-label="Clix tactile keycap">Clix</button>
+            </div>
+            <div class="mt-1">
+              <span id="modeBadge" class="text-[10px] font-bold uppercase tracking-wider text-[#E5C17B] underline decoration-[#D99B26]/60">Daily Trail</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Counters: Clicks, Time, Score -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <div class="bg-[#3A3027] border border-[#544639] rounded-xl px-2.5 py-1 text-center min-w-[54px]">
+            <div class="text-[9px] font-bold uppercase tracking-wider text-[#B9AA96]">Clicks</div>
+            <div id="hudClicks" class="text-sm sm:text-base font-extrabold text-[#FAF6EE] tabular-nums leading-tight">0</div>
+          </div>
+          <div class="bg-[#3A3027] border border-[#544639] rounded-xl px-2.5 py-1 text-center min-w-[62px]">
+            <div class="text-[9px] font-bold uppercase tracking-wider text-[#B9AA96]">Time</div>
+            <div id="hudTimer" class="text-sm sm:text-base font-extrabold text-[#FAF6EE] tabular-nums leading-tight">00:00</div>
+          </div>
+          <div class="bg-[#3A3027] border border-[#6E5632] rounded-xl px-2.5 py-1 text-center min-w-[64px]">
+            <div class="text-[9px] font-bold uppercase tracking-wider text-[#E5C17B]">Score</div>
+            <div id="hudScore" class="text-sm sm:text-base font-extrabold text-[#F5C45E] tabular-nums leading-tight">1000</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 2: Start -> Target & Back Button -->
+      <div class="flex items-stretch gap-1.5 sm:gap-2">
+        <div class="flex-1 min-w-0 bg-[#382F26] border border-[#524437] rounded-xl px-2.5 py-1.5 flex flex-col justify-center">
+          <div class="text-[9px] font-extrabold uppercase tracking-wider text-[#E5C17B] flex items-center gap-1">
+            <span>🚩</span><span>Start</span>
+          </div>
+          <div id="hudStartTitle" class="text-xs font-bold text-[#FAF6EE] truncate">—</div>
+        </div>
+
+        <div class="flex items-center text-[#D99B26] font-extrabold text-xs shrink-0">➔</div>
+
+        <button id="peekTargetBtn" type="button" class="flex-1 min-w-0 bg-[#263C30] hover:bg-[#2E483A] border border-[#49755D] rounded-xl px-2.5 py-1.5 text-left flex flex-col justify-center transition">
+          <div class="text-[9px] font-extrabold uppercase tracking-wider text-[#8CD1AA] flex items-center justify-between gap-1">
+            <span class="flex items-center gap-1"><span>🎯</span><span>Target</span></span>
+            <span class="text-[9px] opacity-80">👁️</span>
+          </div>
+          <div id="hudTargetTitle" class="text-xs font-bold text-[#FAF6EE] truncate">—</div>
+        </button>
+
+        <button id="backStepBtn" type="button" disabled class="btn-tactile btn-parchment rounded-xl px-2.5 py-1.5 flex items-center gap-1.5 shrink-0 font-extrabold text-xs">
+          <span>↩️ Back</span>
+          <span id="backCostBadge" class="bg-[#3B6E52] text-[#FAF6EE] text-[9px] font-extrabold px-1.5 py-0.5 rounded-md uppercase">FREE</span>
+        </button>
+      </div>
+
+      <!-- Collapsible In-Page Find Bar -->
+      <div id="findBar" class="hidden pt-1">
+        <div class="flex items-center gap-2 bg-[#1F1A14] border border-[#594B3C] rounded-2xl px-3 py-1.5">
+          <span class="text-sm shrink-0">🔍</span>
+          <input id="findInput" type="text" placeholder="Find word in article..." class="bg-transparent text-sm text-[#FAF6EE] placeholder-[#9B8C7B] flex-1 min-w-0 py-1.5 focus:outline-none" />
+          <span id="findCount" class="text-xs sm:text-sm font-extrabold text-[#D99B26] tabular-nums px-1 shrink-0">0/0</span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="findPrevBtn" type="button" aria-label="Previous match" class="btn-tactile min-w-[40px] h-10 px-2.5 rounded-xl bg-[#382F26] active:bg-[#4A3E33] border border-[#544639] text-sm font-extrabold flex items-center justify-center">▲</button>
+            <button id="findNextBtn" type="button" aria-label="Next match" class="btn-tactile min-w-[40px] h-10 px-2.5 rounded-xl bg-[#382F26] active:bg-[#4A3E33] border border-[#544639] text-sm font-extrabold flex items-center justify-center">▼</button>
+            <button id="closeFindBtn" type="button" aria-label="Close find bar" class="btn-tactile min-w-[40px] h-10 px-2.5 rounded-xl bg-[#4A2820] active:bg-[#613429] border border-[#733D30] text-[#F8B4A0] text-sm font-extrabold flex items-center justify-center">✕</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Instant Offline / Signal Lost Banner -->
+      <div id="offlineBanner" class="hidden pt-1">
+        <div class="bg-[#5C2418] border border-[#C25934] text-[#FDE8E1] rounded-xl px-3 py-1.5 text-center text-[11px] font-bold flex items-center justify-center gap-1.5">
+          <span>📡</span>
+          <span>Offline — Reconnect to load new Wikipedia pages</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Article Scroll Viewport -->
+  <main id="articleScrollPane" class="app-scroll-pane wiki-scroll">
+    <div class="max-w-3xl w-full mx-auto px-3 py-3 sm:px-4 sm:py-4">
+      <article id="articleCard" class="bg-[#FCF9F2] border-2 border-[#D8C9AE] rounded-2xl shadow-sm p-4 sm:p-6 min-h-[62vh] relative">
+        <div id="articleLoader" class="hidden absolute inset-0 bg-[#FCF9F2]/90 backdrop-blur-[1px] rounded-2xl z-20 flex flex-col items-center justify-center gap-3 p-6 text-center">
+          <div class="w-10 h-10 border-4 border-[#D8C9AE] border-t-[#D99B26] rounded-full animate-spin"></div>
+          <div class="text-sm font-extrabold text-[#2B241D]">Charting next page...</div>
+        </div>
+
+        <div id="articleError" class="hidden py-12 text-center space-y-3">
+          <div class="text-3xl">🧭</div>
+          <h2 class="text-lg font-extrabold text-[#2B241D]">Trail Blocked</h2>
+          <p id="articleErrorMsg" class="text-xs sm:text-sm text-[#6B5E50] max-w-md mx-auto">
+            We couldn't load that Wikipedia page. Try stepping back or picking another link.
+          </p>
+          <div class="flex justify-center gap-2 pt-2">
+            <button id="errorRetryBtn" type="button" class="btn-tactile btn-sage px-4 py-2 rounded-xl text-xs font-extrabold">
+              🔄 Retry
+            </button>
+            <button id="errorBackBtn" type="button" class="btn-tactile btn-brass px-4 py-2 rounded-xl text-xs font-extrabold">
+              ↩️ Step Back
+            </button>
+          </div>
+        </div>
+
+        <div id="articleContentWrap">
+          <div class="border-b-2 border-[#E6DAC3] pb-3 mb-4">
+            <div class="flex items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-wider text-[#7A6A58] mb-1">
+              <span id="articleStepLabel">Step 0 • Starting Point</span>
+              <span id="articleEmojiBadge" class="text-sm">🚩</span>
+            </div>
+            <h1 id="articleTitle" class="font-serif-editorial text-2xl sm:text-3xl font-bold text-[#1D1712] leading-tight">
+              Welcome to Wikiclix
+            </h1>
+            <p id="articleSubtitle" class="text-xs text-[#6B5E50] mt-1">
+              Open the menu below to start today's Daily Expedition or a Custom Trail.
+            </p>
+          </div>
+
+          <div id="articleBody" class="wiki-reader"></div>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <!-- Bottom App Navigation Dock -->
+  <footer class="shrink-0 z-30 bg-[#EFE5D1]/95 backdrop-blur-md border-t-2 border-[#D2C1A3] pt-2 px-3 safe-bottom">
+    <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <button id="openTrailBtn" type="button" class="btn-tactile btn-parchment px-3 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5">
+          <span>🧭 Trail</span>
+          <span id="trailCountPill" class="bg-[#2B241D] text-[#FAF6EE] text-[10px] px-1.5 py-0.5 rounded-full tabular-nums">0</span>
+        </button>
+
+        <button id="toggleFindBtn" type="button" class="btn-tactile btn-parchment px-3 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1">
+          <span>🔍 Find</span>
+        </button>
+      </div>
+
+      <button id="menuBtn" type="button" class="btn-tactile btn-brass px-3.5 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5">
+        <span>🧭 Menu &amp; Runs</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- MODAL 1: GAME MENU -->
+  <div id="menuModal" class="fixed inset-0 z-50 bg-[#1A140F]/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-[#F6EFE2] border-2 border-[#CBB898] rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden animate-pop-in my-auto">
+      <div class="bg-[#2B241D] text-[#FAF6EE] px-4 py-4 sm:px-5 flex items-center justify-between gap-3 border-b-2 border-[#473B2F]">
+        <div class="flex items-center gap-3">
+          <div class="relative w-12 h-12 rounded-2xl bg-gradient-to-b from-[#FFFDF7] to-[#EFE5D1] border-2 border-[#D99B26] shadow-md flex items-center justify-center shrink-0 overflow-visible">
+            <svg viewBox="0 0 64 64" class="w-full h-full overflow-visible" aria-hidden="true">
+              <defs>
+                <clipPath id="menuTileClip">
+                  <rect x="2" y="2" width="60" height="60" rx="10" />
+                </clipPath>
+              </defs>
+              <g clip-path="url(#menuTileClip)">
+                <rect x="2" y="2" width="60" height="60" fill="#F6EEDB" />
+                <text x="32" y="34.5" text-anchor="middle" font-family="'Libre Baskerville', 'Linux Libertine', Georgia, serif" font-weight="700" font-size="31" fill="#18120D" letter-spacing="-1.5">W</text>
+                <path d="M2 31 Q20 27 33 30.5 Q48 34 62 29.5 L62 62 L2 62 Z" fill="#6F9A6E" />
+                <path d="M2 36 Q24 31.5 42 35 Q54 37.5 62 35 L62 62 L2 62 Z" fill="#537E56" />
+                <path d="M31 30 C30 35, 36 39, 28 45 C20 51, 23 57, 19 62 L39 62 C36 56, 33 51, 36 45 C39 39, 34 34, 33 30 Z" fill="#D5B17A" />
+                <path d="M32 30.5 C31.5 35, 35 39, 29.5 45 C24 51, 27 56, 26 62" fill="none" stroke="#8C6232" stroke-width="1.4" stroke-dasharray="2.5 2.5" stroke-linecap="round" />
+              </g>
+              <rect x="2" y="2" width="60" height="60" rx="10" fill="none" stroke="#D99B26" stroke-width="2" />
+              <g transform="translate(38, 37) scale(0.95)">
+                <path d="M7 2 C7 0.8 9 0.8 9 2 L9 10 L11 10 C12.2 10 13 10.8 13 11.8 L13 12.2 C14.2 12.2 15 13 15 14 L15 14.5 C16.2 14.5 17 15.3 17 16.5 L17 20 C17 23.5 14.5 26 11 26 L7.5 26 C4.5 26 2.5 24 1.5 21 L0.2 17.5 C-0.3 16.2 0.8 15 2.1 15.4 L5 16.5 L5 2 C5 0.8 7 0.8 7 2 Z" fill="#F5B82E" stroke="#241E18" stroke-width="1.8" stroke-linejoin="round" />
+              </g>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-extrabold text-xl tracking-tight select-none">Wiki</span>
+              <button type="button" data-clix-fidget class="btn-tactile btn-brass font-extrabold text-sm px-2.5 py-0.5 rounded-lg cursor-pointer select-none focus:outline-none" aria-label="Clix tactile keycap">Clix</button>
+            </div>
+            <p class="text-xs text-[#CBBBA6] mt-1">Get from 🚩 to 🎯 using only Wikipedia links.</p>
+          </div>
+        </div>
+        <button id="closeMenuBtn" type="button" class="hidden w-9 h-9 rounded-xl bg-[#3D3329] hover:bg-[#4F4236] text-[#FAF6EE] font-bold text-sm flex items-center justify-center shrink-0">
+          ✕
+        </button>
+      </div>
+
+      <div class="px-4 pt-3.5 sm:px-5">
+        <div class="grid grid-cols-2 gap-1.5 bg-[#E6DAC3] p-1 rounded-2xl border border-[#D2C1A3]">
+          <button id="tabDailyBtn" type="button" class="py-2 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition bg-[#C25934] text-[#FAF6EE] shadow-xs">
+            🏆 Daily Expedition
+          </button>
+          <button id="tabCustomBtn" type="button" class="py-2 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition text-[#4A3E32] hover:text-[#1F1913]">
+            🎲 Custom Trail
+          </button>
+        </div>
+      </div>
+
+      <div id="dailyTabPanel" class="p-4 sm:p-5 space-y-3.5">
+        <div class="flex items-center justify-between text-xs">
+          <span id="dailyDateLabel" class="font-bold text-[#6B5E50]">Daily Expedition</span>
+          <span id="dailyAttemptsBadge" class="bg-[#E5EFE8] text-[#234A35] border border-[#B2CEBD] font-extrabold px-2.5 py-0.5 rounded-full">
+            2/2 tries left
+          </span>
+        </div>
+
+        <div class="bg-[#FCF9F2] border-2 border-[#D8C9AE] rounded-2xl p-3 flex items-center justify-between gap-2">
+          <div class="flex-1 min-w-0 bg-[#FBF2DC] border border-[#E7CE94] rounded-xl p-2.5 text-center">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#9A6B11]">🚩 Start</div>
+            <div id="dailyStartDisplay" class="text-xs sm:text-sm font-extrabold text-[#24190E] truncate mt-0.5">—</div>
+          </div>
+          <div class="w-7 h-7 rounded-full bg-[#C25934] text-[#FAF6EE] font-extrabold text-xs flex items-center justify-center shrink-0">➔</div>
+          <div class="flex-1 min-w-0 bg-[#E9F3EC] border border-[#A8CEB6] rounded-xl p-2.5 text-center">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#26573D]">🎯 Target</div>
+            <div id="dailyTargetDisplay" class="text-xs sm:text-sm font-extrabold text-[#153122] truncate mt-0.5">—</div>
+          </div>
+        </div>
+
+        <button id="startDailyBtn" type="button" class="w-full btn-tactile btn-brass py-3 px-4 rounded-xl font-extrabold text-sm">
+          Start Daily Expedition ➔
+        </button>
+
+        <p id="dailyLimitNote" class="hidden text-center text-xs font-bold text-[#A63E1B] bg-[#FCEAE3] border border-[#EAB8A5] rounded-xl py-2 px-3">
+          You've completed your Daily tries for today! Come back tomorrow or play a Custom Trail.
+        </p>
+
+        <div class="bg-[#FCF9F2] border border-[#D8C9AE] rounded-2xl overflow-hidden">
+          <div class="bg-[#EFE5D1] px-3 py-2 border-b border-[#D8C9AE] flex items-center justify-between gap-2">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#4F4235]">📜 Previous Runs</span>
+            <span id="bestScoreBadge" class="bg-[#FDF3DC] text-[#8F620D] border border-[#E3C685] text-[10px] font-extrabold px-2 py-0.5 rounded-full">⭐ —</span>
+          </div>
+          <div id="previousRunsList" class="divide-y divide-[#EDE3D1] max-h-44 overflow-y-auto wiki-scroll">
+            <div class="px-3 py-4 text-center text-xs font-semibold text-[#7A6A58]">
+              No runs yet — finish or end a trail to log it here!
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="customTabPanel" class="hidden p-4 sm:p-5 space-y-3.5">
+        <!-- $1.00 Custom Trail Lock Gate -->
+        <div id="customLockGate" class="bg-[#FCF9F2] border-2 border-[#D99B26] rounded-2xl p-4 text-center space-y-3 shadow-xs">
+          <div class="w-11 h-11 rounded-2xl bg-[#FDF3DC] border border-[#E3C685] flex items-center justify-center text-xl mx-auto">
+            🔒
+          </div>
+          <div class="space-y-1">
+            <h3 class="font-serif-editorial text-lg font-bold text-[#1F1913]">Unlock Custom Trails</h3>
+            <p class="text-xs text-[#5E5144] leading-relaxed">
+              Daily Expeditions are always 100% free! Unlock <strong>Custom Trails</strong> forever for just <strong>$1.00</strong> to pick any two Wikipedia articles or roll unlimited random pairs.
+            </p>
+          </div>
+
+          <!-- Web App Mode: Ko-fi $1 Supporter Pass + Unlock Code -->
+          <div id="webUnlockControls" class="space-y-2.5 pt-1">
+            <a href="https://ko-fi.com/U0S12C9WAZ" target="_blank" rel="noopener noreferrer" class="w-full btn-tactile btn-brass py-2.5 px-4 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 no-underline">
+              <span>☕ Get $1 Unlock Code on Ko-fi</span>
+            </a>
+            <div class="flex items-center gap-1.5">
+              <input id="customUnlockCodeInput" type="text" placeholder="Enter supporter code..." autocomplete="off" class="flex-1 min-w-0 bg-[#F6EFE2] border border-[#CBB898] focus:border-[#D99B26] rounded-xl px-3 py-2 text-xs font-bold uppercase tracking-wider text-center focus:outline-none" />
+              <button id="redeemUnlockCodeBtn" type="button" class="btn-tactile btn-sage px-3.5 py-2 rounded-xl text-xs font-extrabold shrink-0">
+                Unlock
+              </button>
+            </div>
+            <p class="text-[10px] text-[#7A6A58]">
+              Tip $1 on Ko-fi to receive your instant unlock code in the thank-you message.
+            </p>
+          </div>
+
+          <!-- Google Play App Mode: Native $1.00 IAP + Restore Purchase (No External Links) -->
+          <div id="storeUnlockControls" class="hidden space-y-2 pt-1">
+            <button id="iapPurchaseBtn" type="button" class="w-full btn-tactile btn-brass py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2">
+              <span>🔓 Unlock Custom Trails — $1.00</span>
+            </button>
+            <button id="iapRestoreBtn" type="button" class="w-full btn-tactile btn-parchment py-2 px-3 rounded-xl text-xs font-bold text-[#4A3E32]">
+              Restore Previous Purchase
+            </button>
+          </div>
+        </div>
+
+        <!-- Unlocked Custom Trail Builder -->
+        <div id="customBuilderContent" class="hidden space-y-3.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-[#6B5E50]">Choose any two Wikipedia articles</span>
+            <button id="randomPairBtn" type="button" class="btn-tactile btn-parchment px-3 py-1.5 rounded-xl text-xs font-extrabold">
+              🎲 Random Curated Pair
+            </button>
+          </div>
+
+          <div class="space-y-2.5">
+            <div class="relative">
+              <label class="block text-[11px] font-extrabold uppercase tracking-wider text-[#8C6214] mb-1">🚩 Start Article</label>
+              <input id="customStartInput" type="text" placeholder="Search starting topic..." autocomplete="off" class="w-full bg-[#FCF9F2] border-2 border-[#D2C1A3] focus:border-[#D99B26] rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold focus:outline-none" />
+              <div id="startSuggestions" class="hidden absolute left-0 right-0 top-full mt-1 bg-[#FCF9F2] border-2 border-[#CBB898] rounded-xl shadow-lg z-30 max-h-40 overflow-y-auto divide-y divide-[#EDE3D1]"></div>
+            </div>
+
+            <div class="relative">
+              <label class="block text-[11px] font-extrabold uppercase tracking-wider text-[#26573D] mb-1">🎯 Target Article</label>
+              <input id="customTargetInput" type="text" placeholder="Search target destination..." autocomplete="off" class="w-full bg-[#FCF9F2] border-2 border-[#D2C1A3] focus:border-[#3B6E52] rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold focus:outline-none" />
+              <div id="targetSuggestions" class="hidden absolute left-0 right-0 top-full mt-1 bg-[#FCF9F2] border-2 border-[#CBB898] rounded-xl shadow-lg z-30 max-h-40 overflow-y-auto divide-y divide-[#EDE3D1]"></div>
+            </div>
+          </div>
+
+          <button id="startCustomBtn" type="button" class="w-full btn-tactile btn-sage py-3 rounded-xl text-sm font-extrabold">
+            Start Custom Expedition ➔
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-[#EFE5D1] border-t border-[#D8C9AE] px-4 py-2.5 flex items-center justify-between gap-2 text-[11px] text-[#6B5E50]">
+        <span class="truncate">Wikipedia (CC BY-SA 4.0)</span>
+        <div class="flex items-center gap-3 shrink-0">
+          <button id="installAppBtn" type="button" class="hidden font-extrabold text-[#26573D] hover:text-[#153122] underline">
+            📲 Install App
+          </button>
+          <button id="footerAboutBtn" type="button" class="font-bold text-[#4A3E32] hover:text-[#1F1913] underline">
+            About &amp; Legal ⓘ
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: TRAIL HISTORY DRAWER -->
+  <div id="trailModal" class="hidden fixed inset-0 z-50 bg-[#1A140F]/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-[#F6EFE2] border-t-2 sm:border-2 border-[#CBB898] rounded-t-3xl sm:rounded-3xl shadow-2xl w-full max-w-md overflow-hidden animate-sheet-up">
+      <div class="bg-[#2B241D] text-[#FAF6EE] px-4 py-3.5 flex items-center justify-between border-b-2 border-[#473B2F]">
+        <div class="flex items-center gap-2">
+          <span class="text-base">🧭</span>
+          <h3 class="font-extrabold text-sm sm:text-base">Your Expedition Trail</h3>
+        </div>
+        <button id="closeTrailBtn" type="button" class="w-8 h-8 rounded-xl bg-[#3D3329] text-[#FAF6EE] font-bold text-sm hover:bg-[#4F4236]">✕</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div class="bg-[#FCF9F2] border border-[#D8C9AE] rounded-2xl p-3 text-center">
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#7A6A58] mb-1">Emoji Route</div>
+          <div id="trailEmojiStrip" class="text-base sm:text-lg tracking-wide break-words">🚩</div>
+        </div>
+        <div id="trailHistoryList" class="space-y-1.5 max-h-64 overflow-y-auto wiki-scroll"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: TARGET BRIEFING PEEK -->
+  <div id="peekModal" class="hidden fixed inset-0 z-50 bg-[#1A140F]/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-[#F6EFE2] border-2 border-[#49755D] rounded-3xl shadow-2xl w-full max-w-md overflow-hidden animate-pop-in">
+      <div class="bg-[#263C30] text-[#FAF6EE] px-4 py-3.5 flex items-center justify-between border-b-2 border-[#49755D]">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="text-base shrink-0">🎯</span>
+          <h3 id="peekTitle" class="font-extrabold text-sm sm:text-base truncate">Target Briefing</h3>
+        </div>
+        <button id="closePeekBtn" type="button" class="w-8 h-8 rounded-xl bg-[#1A2B22] text-[#FAF6EE] font-bold text-sm hover:bg-[#324F3F] shrink-0">✕</button>
+      </div>
+      <div class="p-4 sm:p-5">
+        <p id="peekSummary" class="text-xs sm:text-sm text-[#241E18] leading-relaxed max-h-60 overflow-y-auto wiki-scroll">
+          Loading destination summary...
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: EXPEDITION VICTORY SUMMARY -->
+  <div id="victoryModal" class="hidden fixed inset-0 z-[52] bg-[#1A140F]/80 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-[#F6EFE2] border-2 border-[#D99B26] rounded-3xl shadow-2xl w-full max-w-md overflow-hidden animate-pop-in my-auto">
+      <div class="bg-[#2B241D] text-[#FAF6EE] px-4 py-4 text-center border-b-2 border-[#D99B26]">
+        <div class="text-2xl mb-1">🎉</div>
+        <h2 class="font-serif-editorial text-xl sm:text-2xl font-bold text-[#FAF6EE]">Destination Reached!</h2>
+        <div id="winRankBadge" class="inline-block mt-1.5 bg-[#FDF3DC] text-[#8F620D] border border-[#E3C685] text-xs font-extrabold px-3 py-0.5 rounded-full">
+          🧭 Seasoned Explorer
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-5 space-y-3.5">
+        <div class="bg-[#FCF9F2] border border-[#D8C9AE] rounded-2xl p-3 text-center space-y-1">
+          <div class="text-xs font-extrabold text-[#241E18]">
+            🚩 <span id="winStartText">—</span> ➔ 🎯 <span id="winTargetText">—</span>
+          </div>
+          <div id="winEmojiTrail" class="text-sm sm:text-base pt-1 break-words">🚩 ➔ 🎯</div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="bg-[#FCF9F2] border border-[#D8C9AE] rounded-2xl p-2.5">
+            <div class="text-[10px] font-bold uppercase text-[#6B5E50]">Clicks</div>
+            <div id="winClicks" class="text-lg font-extrabold text-[#241E18] tabular-nums">0</div>
+          </div>
+          <div class="bg-[#FCF9F2] border border-[#D8C9AE] rounded-2xl p-2.5">
+            <div class="text-[10px] font-bold uppercase text-[#6B5E50]">Time</div>
+            <div id="winTime" class="text-lg font-extrabold text-[#241E18] tabular-nums">00:00</div>
+          </div>
+          <div class="bg-[#FDF3DC] border border-[#E3C685] rounded-2xl p-2.5">
+            <div class="text-[10px] font-bold uppercase text-[#8F620D]">Score</div>
+            <div id="winScore" class="text-lg font-extrabold text-[#8F620D] tabular-nums">1000</div>
+          </div>
+        </div>
+
+        <div id="winDailyBanner" class="hidden bg-[#E5EFE8] border border-[#B2CEBD] rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs font-bold text-[#234A35]">
+          <span id="winDailyMsg">Logged in Previous Runs!</span>
+          <span id="winDailyAttemptsLeft" class="bg-[#234A35] text-[#FAF6EE] text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0">1/2 left</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button id="copyResultBtn" type="button" class="btn-tactile btn-brass py-3 px-3 rounded-xl text-xs sm:text-sm font-extrabold">
+            📋 Copy Result
+          </button>
+          <button id="playAgainMenuBtn" type="button" class="btn-tactile btn-sage py-3 px-3 rounded-xl text-xs sm:text-sm font-extrabold">
+            🧭 Menu &amp; Runs
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: ABANDON / QUIT EXPEDITION WARNING -->
+  <div id="quitWarningModal" class="hidden fixed inset-0 z-[55] bg-[#1A140F]/80 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-[#F6EFE2] border-2 border-[#C25934] rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden animate-pop-in">
+      <div class="bg-[#2B241D] text-[#FAF6EE] px-4 py-3.5 flex items-center justify-between border-b-2 border-[#C25934]">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">⚠️</span>
+          <h3 class="font-extrabold text-sm sm:text-base">Abandon Expedition?</h3>
+        </div>
+        <button id="cancelQuitXBtn" type="button" class="w-8 h-8 rounded-xl bg-[#3D3329] text-[#FAF6EE] font-bold text-sm hover:bg-[#4F4236]">✕</button>
+      </div>
+      <div class="p-4 sm:p-5 space-y-3 text-center">
+        <p id="quitWarningText" class="text-xs sm:text-sm font-semibold text-[#383028] leading-relaxed">
+          Leaving now will forfeit your current run and log your trail.
+        </p>
+        <div class="space-y-2 pt-1">
+          <button id="keepPlayingBtn" type="button" class="w-full btn-tactile btn-sage py-2.5 rounded-xl text-xs sm:text-sm font-extrabold">
+            🧭 Keep Exploring
+          </button>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="shareQuitBtn" type="button" class="btn-tactile btn-brass py-2.5 px-2 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1">
+              <span>📤 Share &amp; End Run</span>
+            </button>
+            <button id="confirmQuitBtn" type="button" class="btn-tactile btn-terracotta py-2.5 px-2 rounded-xl text-xs font-extrabold">
+              🏳️ Quit to Menu
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 6: ABOUT & LEGAL DISCLAIMER -->
+  <div id="aboutModal" class="hidden fixed inset-0 z-[60] bg-[#1A140F]/80 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-[#F6EFE2] border-2 border-[#CBB898] rounded-3xl shadow-2xl w-full max-w-md overflow-hidden animate-pop-in my-auto">
+      <div class="bg-[#2B241D] text-[#FAF6EE] px-4 py-3.5 flex items-center justify-between border-b-2 border-[#473B2F]">
+        <div class="flex items-center gap-2">
+          <span class="font-extrabold text-base">Wiki</span>
+          <span class="bg-[#D99B26] text-[#1F170E] font-extrabold text-xs px-1.5 py-0.5 rounded-md">Clix</span>
+          <span class="text-xs font-bold text-[#CBBBA6]">• About &amp; Legal</span>
+        </div>
+        <button id="closeAboutBtn" type="button" class="w-8 h-8 rounded-xl bg-[#3D3329] text-[#FAF6EE] font-bold text-sm hover:bg-[#4F4236]">✕</button>
+      </div>
+
+      <div class="p-4 sm:p-5 space-y-3 text-xs text-[#383028] leading-relaxed max-h-[75vh] overflow-y-auto wiki-scroll">
+        <div class="bg-[#FCF9F2] border border-[#D8C9AE] rounded-2xl p-3 space-y-1">
+          <div class="font-extrabold uppercase tracking-wider text-[10px] text-[#8F620D]">🧭 About Wikiclix</div>
+          <p>
+            <strong>Wikiclix</strong> is an independent daily trivia and hypertext navigation game where players chart the shortest path between two Wikipedia articles using only in-article links.
+          </p>
+          <p class="text-[11px] text-[#6B5E50] pt-1">
+            Created &amp; designed in Sydney, Australia by <strong>Quest for the Weekend</strong>.
+          </p>
+        </div>
+
+        <div class="bg-[#FCF9F2] border border-[#D8C9AE] rounded-2xl p-3 space-y-1">
+          <div class="font-extrabold uppercase tracking-wider text-[10px] text-[#26573D]">📚 Wikipedia Content License</div>
+          <p>
+            All encyclopedia articles, summaries, and images displayed during gameplay are fetched live from <strong>Wikipedia</strong> via the MediaWiki Action API.
+          </p>
+          <p>
+            Wikipedia article text is available under the <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer" class="text-[#1D4ED8] underline font-semibold">Creative Commons Attribution-ShareAlike 4.0 International License (CC BY-SA 4.0)</a>.
+          </p>
+        </div>
+
+        <div class="bg-[#FCF9F2] border border-[#D8C9AE] rounded-2xl p-3 space-y-1">
+          <div class="font-extrabold uppercase tracking-wider text-[10px] text-[#8C3B1D]">⚖️ Non-Affiliation Disclaimer</div>
+          <p>
+            <strong>Wikiclix</strong> is an independent game and is <strong>not</strong> affiliated with, endorsed by, or sponsored by the Wikimedia Foundation. <em>Wikipedia®</em> is a registered trademark of the Wikimedia Foundation, Inc., a non-profit organization.
+          </p>
+        </div>
+
+        <div class="bg-[#FCF9F2] border border-[#D8C9AE] rounded-2xl p-3 space-y-1">
+          <div class="font-extrabold uppercase tracking-wider text-[10px] text-[#3B6E52]">🔒 Privacy &amp; Local Data</div>
+          <p>
+            Your daily attempt counts and previous expedition runs are stored locally on your device and are never sold or shared with third parties.
+          </p>
+        </div>
+      </div>
+
+      <div class="bg-[#EFE5D1] border-t border-[#D8C9AE] px-4 py-3">
+        <button id="doneAboutBtn" type="button" class="w-full btn-tactile btn-brass py-2.5 rounded-xl text-xs sm:text-sm font-extrabold">
+          Got It
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC                                                     -->
+  <!-- ===================================================================== -->
+  <script>
+    const WIKI_API = 'https://en.wikipedia.org/w/api.php';
+    const CURATED_STORAGE_KEY = 'wikiclix_weekly_curated_v1';
+    const PREVIOUS_RUNS_STORAGE_KEY = 'wikiclix_previous_runs_v1';
+    const ACTIVE_RUN_STORAGE_KEY = 'wikiclix_active_run_v1';
+    const CUSTOM_UNLOCK_STORAGE_KEY = 'wikiclix_custom_unlocked_v1';
+    const VALID_SUPPORTER_CODES = new Set(['WEEKEND-CLIX', 'WIKICLIX1', 'TRAILBLAZER']);
+    const CURATED_ACTIVE_SIZE = 96;
+
+    const CURATED_START_POOL = [
+      "Kangaroo", "Pizza", "Ancient Egypt", "Bicycles", "Chocolate", "Volcano", "Chess", "Sharks",
+      "Coffee", "Solar System", "Sushi", "Dinosaurs", "Jazz", "Mount Everest", "Honeybee", "Viking Age",
+      "Ice cream", "Olympic Games", "Penguin", "Printing press", "Tea", "Samurai", "Octopus", "Eiffel Tower",
+      "Banana", "Submarine", "Renaissance", "Koala", "Bread", "Lightning", "Origami", "Piracy",
+      "Cheese", "Astronaut", "Giraffe", "Silk Road", "Potato", "Lighthouse", "Roman Empire", "Dolphin",
+      "Avocado", "Telescope", "Cactus", "Marathon", "Honey", "Glacier", "Trombone", "Chameleon",
+      "Popcorn", "Compass", "Platypus", "Stonehenge", "Cinnamon", "Hot air balloon", "Cheetah", "Library of Alexandria",
+      "Watermelon", "Windmill", "Sloth", "Industrial Revolution", "Garlic", "Coral reef", "Flamingo", "Morse code",
+      "Strawberry", "Catapult", "Hedgehog", "Great Wall of China", "Vanilla", "Aurora", "Albatross", "Braille",
+      "Pineapple", "Steam engine", "Narwhal", "Trojan War", "Maple syrup", "Geyser", "Peacock", "Sundial",
+      "Mushroom", "Parachute", "Wombat", "Colosseum", "Olive oil", "Tsunami", "Hummingbird", "Abacus",
+      "Coconut", "Clockwork", "Red panda", "Machu Picchu", "Saffron", "Tornado", "Komodo dragon", "Papyrus",
+      "Lemon", "Zeppelin", "Sea otter", "Acropolis of Athens", "Nutmeg", "Meteorite", "Bald eagle", "Hourglass",
+      "Pumpkin", "Hovercraft", "Armadillo", "Pompeii", "Ginger", "Quicksand", "Snow leopard", "Typewriter",
+      "Blueberry", "Periscope", "Manatee", "Taj Mahal", "Cardamom", "Avalanche", "Toucan", "Astrolabe",
+      "Cucumber", "Aqueduct", "Meerkat", "Parthenon", "Turmeric", "Fjord", "Axolotl", "Fountain pen",
+      "Walnut", "Suspension bridge", "Capybara", "Angkor Wat", "Clove", "Stalactite", "Pelican", "Kaleidoscope",
+      "Almond", "Canal", "Pangolin", "Petra", "Peppermint", "Oasis", "Lemur", "Metronome"
+    ].map(s => s.trim());
+
+    const CURATED_TARGET_POOL = [
+      "Moon landing", "Symphony", "Internet", "Antarctica", "Photography", "Democracy", "Electricity", "Shakespeare",
+      "Chocolate chip cookie", "Mount Fuji", "Basketball", "Penicillin", "Cleopatra", "Pacific Ocean", "Violin", "Mars",
+      "Sushi", "World Wide Web", "Amazon rainforest", "Albert Einstein", "Guitar", "Sahara", "Football", "DNA",
+      "Leonardo da Vinci", "Nile", "Piano", "Jupiter", "Coffeehouse", "Himalayas", "Tennis", "Vaccination",
+      "Marie Curie", "Great Barrier Reef", "Cinema", "Saturn", "Tea culture", "Grand Canyon", "Baseball", "Robotics",
+      "Ludwig van Beethoven", "Mediterranean Sea", "Animation", "Pluto", "Breadmaking", "Galápagos Islands", "Cricket", "Artificial intelligence",
+      "Isaac Newton", "Dead Sea", "Opera", "Milky Way", "Fermentation", "Yellowstone National Park", "Surfing", "Microscope",
+      "Nikola Tesla", "Arctic Ocean", "Ballet", "Black hole", "Spice trade", "Serengeti", "Skateboarding", "X-ray",
+      "Charles Darwin", "Bering Strait", "Theatre", "Comet", "Pottery", "Madagascar", "Archery", "Satellite",
+      "Ada Lovelace", "Danube", "Sculpture", "Eclipse", "Glassblowing", "Iceland", "Fencing", "Submarine cable",
+      "Galileo Galilei", "Lake Baikal", "Architecture", "Constellation", "Weaving", "Borneo", "Gymnastics", "Laser",
+      "Wolfgang Amadeus Mozart", "Strait of Gibraltar", "Painting", "Nebula", "Metallurgy", "Patagonia", "Rowing", "Radar",
+      "Aristotle", "Caspian Sea", "Poetry", "Supernova", "Paper", "Greenland", "Sailing", "Semiconductor",
+      "Cleopatra", "Victoria Falls", "Novel", "Asteroid belt", "Ceramics", "New Zealand", "Cycling", "Bluetooth",
+      "Alexander the Great", "Mariana Trench", "Mythology", "Exoplanet", "Carpentry", "Hawaii", "Climbing", "GPS",
+      "Florence Nightingale", "Suez Canal", "Folklore", "Telescope", "Blacksmith", "Tasmania", "Swimming", "Solar cell",
+      "Mahatma Gandhi", "Panama Canal", "Calligraphy", "Observatory", "Navigation", "Fiji", "Badminton", "Battery",
+      "Nelson Mandela", "Mount Kilimanjaro", "Encyclopedia", "Space station", "Cartography", "Jamaica", "Table tennis", "Wi-Fi"
+    ].map(s => s.trim());
+
+    const state = {
+      mode: 'daily',
+      dailyDateKey: '',
+      startTitle: '',
+      targetTitle: '',
+      currentTitle: '',
+      clicks: 0,
+      elapsedSeconds: 0,
+      timerInterval: null,
+      activeSegmentStartMs: null,
+      accumulatedElapsedMs: 0,
+      isTimerPaused: false,
+      isGameActive: false,
+      isGameWon: false,
+      isNavigating: false,
+      isDeadEndPage: false,
+      freeBacksAllowed: 1,
+      freeBacksUsed: 0,
+      lastFailedTitle: '',
+      trail: [],
+      articleCache: new Map(),
+      findMatches: [],
+      findIndex: -1
+    };
+
+    const el = {
+      confettiCanvas: document.getElementById('confettiCanvas'),
+      toastBanner: document.getElementById('toastBanner'),
+      toastContent: document.getElementById('toastContent'),
+      openMenuBtn: document.getElementById('openMenuBtn'),
+      modeBadge: document.getElementById('modeBadge'),
+      hudClicks: document.getElementById('hudClicks'),
+      hudTimer: document.getElementById('hudTimer'),
+      hudScore: document.getElementById('hudScore'),
+      hudStartTitle: document.getElementById('hudStartTitle'),
+      peekTargetBtn: document.getElementById('peekTargetBtn'),
+      hudTargetTitle: document.getElementById('hudTargetTitle'),
+      backStepBtn: document.getElementById('backStepBtn'),
+      backCostBadge: document.getElementById('backCostBadge'),
+      findBar: document.getElementById('findBar'),
+      findInput: document.getElementById('findInput'),
+      findCount: document.getElementById('findCount'),
+      findPrevBtn: document.getElementById('findPrevBtn'),
+      findNextBtn: document.getElementById('findNextBtn'),
+      closeFindBtn: document.getElementById('closeFindBtn'),
+      offlineBanner: document.getElementById('offlineBanner'),
+      articleScrollPane: document.getElementById('articleScrollPane'),
+      articleLoader: document.getElementById('articleLoader'),
+      articleError: document.getElementById('articleError'),
+      articleErrorMsg: document.getElementById('articleErrorMsg'),
+      errorRetryBtn: document.getElementById('errorRetryBtn'),
+      errorBackBtn: document.getElementById('errorBackBtn'),
+      articleContentWrap: document.getElementById('articleContentWrap'),
+      articleStepLabel: document.getElementById('articleStepLabel'),
+      articleEmojiBadge: document.getElementById('articleEmojiBadge'),
+      articleTitle: document.getElementById('articleTitle'),
+      articleSubtitle: document.getElementById('articleSubtitle'),
+      articleBody: document.getElementById('articleBody'),
+      openTrailBtn: document.getElementById('openTrailBtn'),
+      trailCountPill: document.getElementById('trailCountPill'),
+      toggleFindBtn: document.getElementById('toggleFindBtn'),
+      menuBtn: document.getElementById('menuBtn'),
+      menuModal: document.getElementById('menuModal'),
+      closeMenuBtn: document.getElementById('closeMenuBtn'),
+      tabDailyBtn: document.getElementById('tabDailyBtn'),
+      tabCustomBtn: document.getElementById('tabCustomBtn'),
+      dailyTabPanel: document.getElementById('dailyTabPanel'),
+      dailyDateLabel: document.getElementById('dailyDateLabel'),
+      dailyAttemptsBadge: document.getElementById('dailyAttemptsBadge'),
+      dailyStartDisplay: document.getElementById('dailyStartDisplay'),
+      dailyTargetDisplay: document.getElementById('dailyTargetDisplay'),
+      startDailyBtn: document.getElementById('startDailyBtn'),
+      dailyLimitNote: document.getElementById('dailyLimitNote'),
+      bestScoreBadge: document.getElementById('bestScoreBadge'),
+      previousRunsList: document.getElementById('previousRunsList'),
+      customTabPanel: document.getElementById('customTabPanel'),
+      customLockGate: document.getElementById('customLockGate'),
+      webUnlockControls: document.getElementById('webUnlockControls'),
+      customUnlockCodeInput: document.getElementById('customUnlockCodeInput'),
+      redeemUnlockCodeBtn: document.getElementById('redeemUnlockCodeBtn'),
+      storeUnlockControls: document.getElementById('storeUnlockControls'),
+      iapPurchaseBtn: document.getElementById('iapPurchaseBtn'),
+      iapRestoreBtn: document.getElementById('iapRestoreBtn'),
+      customBuilderContent: document.getElementById('customBuilderContent'),
+      randomPairBtn: document.getElementById('randomPairBtn'),
+      customStartInput: document.getElementById('customStartInput'),
+      startSuggestions: document.getElementById('startSuggestions'),
+      customTargetInput: document.getElementById('customTargetInput'),
+      targetSuggestions: document.getElementById('targetSuggestions'),
+      startCustomBtn: document.getElementById('startCustomBtn'),
+      installAppBtn: document.getElementById('installAppBtn'),
+      footerAboutBtn: document.getElementById('footerAboutBtn'),
+      trailModal: document.getElementById('trailModal'),
+      closeTrailBtn: document.getElementById('closeTrailBtn'),
+      trailEmojiStrip: document.getElementById('trailEmojiStrip'),
+      trailHistoryList: document.getElementById('trailHistoryList'),
+      peekModal: document.getElementById('peekModal'),
+      closePeekBtn: document.getElementById('closePeekBtn'),
+      peekTitle: document.getElementById('peekTitle'),
+      peekSummary: document.getElementById('peekSummary'),
+      victoryModal: document.getElementById('victoryModal'),
+      winRankBadge: document.getElementById('winRankBadge'),
+      winStartText: document.getElementById('winStartText'),
+      winTargetText: document.getElementById('winTargetText'),
+      winClicks: document.getElementById('winClicks'),
+      winTime: document.getElementById('winTime'),
+      winScore: document.getElementById('winScore'),
+      winDailyBanner: document.getElementById('winDailyBanner'),
+      winDailyMsg: document.getElementById('winDailyMsg'),
+      winDailyAttemptsLeft: document.getElementById('winDailyAttemptsLeft'),
+      winEmojiTrail: document.getElementById('winEmojiTrail'),
+      copyResultBtn: document.getElementById('copyResultBtn'),
+      playAgainMenuBtn: document.getElementById('playAgainMenuBtn'),
+      quitWarningModal: document.getElementById('quitWarningModal'),
+      cancelQuitXBtn: document.getElementById('cancelQuitXBtn'),
+      quitWarningText: document.getElementById('quitWarningText'),
+      keepPlayingBtn: document.getElementById('keepPlayingBtn'),
+      shareQuitBtn: document.getElementById('shareQuitBtn'),
+      confirmQuitBtn: document.getElementById('confirmQuitBtn'),
+      aboutModal: document.getElementById('aboutModal'),
+      closeAboutBtn: document.getElementById('closeAboutBtn'),
+      doneAboutBtn: document.getElementById('doneAboutBtn')
+    };
+
+    // =========================================================================
+    // SAFE STORAGE, TOAST & SOUND HELPERS
+    // =========================================================================
+    const memoryStorageFallback = new Map();
+    const safeStorage = {
+      getItem(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (e) {
+          return memoryStorageFallback.has(key) ? memoryStorageFallback.get(key) : null;
+        }
+      },
+      setItem(key, value) {
+        try {
+          window.localStorage.setItem(key, value);
+        } catch (e) {
+          memoryStorageFallback.set(key, String(value));
+        }
+      },
+      removeItem(key) {
+        try {
+          window.localStorage.removeItem(key);
+        } catch (e) {
+          memoryStorageFallback.delete(key);
+        }
+      }
+    };
+
+    let toastTimeout = null;
+    function showToast(message, durationMs = 2400) {
+      if (!el.toastBanner || !el.toastContent) return;
+      el.toastContent.textContent = message;
+      el.toastBanner.classList.remove('opacity-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        el.toastBanner.classList.add('opacity-0');
+      }, durationMs);
+    }
+
+    let audioCtx = null;
+    function playClixSound() {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(620, now);
+        osc.frequency.exponentialRampToValueAtTime(190, now + 0.045);
+
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.05);
+      } catch (e) {
+        // Ignore audio errors on restricted devices
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function normalizeTitleKey(title) {
+      return String(title || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/_/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toLowerCase();
+    }
+
+    // =========================================================================
+    // DATE, SEEDED POOL, SCORING & EMOJI HELPERS
+    // =========================================================================
+    function getLocalDateKey(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatDisplayDate(dateKey) {
+      if (!dateKey) return '';
+      const parts = String(dateKey).split('-').map(Number);
+      if (parts.length !== 3 || parts.some(isNaN)) return dateKey;
+      const d = new Date(parts[0], parts[1] - 1, parts[2]);
+      return d.toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    function formatTime(totalSeconds) {
+      const s = Math.max(0, Math.floor(Number(totalSeconds) || 0));
+      const mins = Math.floor(s / 60);
+      const secs = s % 60;
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function hashString(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function getWeeklyCuratedPools(dateKey = getLocalDateKey()) {
+      const weekBucket = Math.floor(Date.now() / (7 * 24 * 60 * 60 * 1000));
+      try {
+        const cached = JSON.parse(safeStorage.getItem(CURATED_STORAGE_KEY) || 'null');
+        if (cached && cached.weekBucket === weekBucket && Array.isArray(cached.starts) && Array.isArray(cached.targets)) {
+          return cached;
+        }
+      } catch (e) {
+        // Rebuild below
+      }
+
+      const seededPick = (pool, seedTag) => {
+        const copy = [...pool];
+        let seed = hashString(`${weekBucket}-${seedTag}`);
+        for (let i = copy.length - 1; i > 0; i--) {
+          seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+          const j = seed % (i + 1);
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy.slice(0, Math.min(CURATED_ACTIVE_SIZE, copy.length));
+      };
+
+      const fresh = {
+        weekBucket,
+        starts: seededPick(CURATED_START_POOL, 'starts'),
+        targets: seededPick(CURATED_TARGET_POOL, 'targets')
+      };
+      safeStorage.setItem(CURATED_STORAGE_KEY, JSON.stringify(fresh));
+      return fresh;
+    }
+
+    function getDailyExpeditionPair(dateKey = getLocalDateKey(), offset = 0) {
+      const pools = getWeeklyCuratedPools(dateKey);
+      const h1 = hashString(`daily-start-${dateKey}-${offset}`);
+      const h2 = hashString(`daily-target-${dateKey}-${offset}`);
+      const start = pools.starts[h1 % pools.starts.length];
+      let targetIdx = h2 % pools.targets.length;
+      if (normalizeTitleKey(pools.targets[targetIdx]) === normalizeTitleKey(start)) {
+        targetIdx = (targetIdx + 1) % pools.targets.length;
+      }
+      return { start, target: pools.targets[targetIdx] };
+    }
+
+    function getRandomCuratedPair() {
+      const pools = getWeeklyCuratedPools();
+      const start = pools.starts[Math.floor(Math.random() * pools.starts.length)];
+      let target = pools.targets[Math.floor(Math.random() * pools.targets.length)];
+      if (normalizeTitleKey(target) === normalizeTitleKey(start)) {
+        target = pools.targets[(pools.targets.indexOf(target) + 1) % pools.targets.length];
+      }
+      return { start, target };
+    }
+
+    function calculateCurrentScore() {
+      const clickPenalty = state.clicks * 65;
+      const timePenalty = Math.floor(state.elapsedSeconds * 1.5);
+      return Math.max(100, 1000 - clickPenalty - timePenalty);
+    }
+
+    function getRankBadge(clicks, score) {
+      if (clicks <= 3 && score >= 780) return '⚡ Grandmaster Navigator';
+      if (clicks <= 5 && score >= 620) return '🧭 Master Pathfinder';
+      if (clicks <= 8) return '🗺️ Seasoned Explorer';
+      return '🥾 Trailblazer';
+    }
+
+    function classifyTopicEmoji(title) {
+      const t = normalizeTitleKey(title);
+      if (/(war|battle|empire|dynasty|ancient|century|king|queen|president|revolution|treaty|medieval|roman|viking|egypt)/.test(t)) return '🏛️';
+      if (/(animal|dog|cat|bird|fish|shark|whale|bear|lion|tiger|kangaroo|koala|penguin|bee|insect|dinosaur|species|mammal|reptile)/.test(t)) return '🐾';
+      if (/(ocean|sea|river|mountain|island|desert|forest|lake|volcano|glacier|continent|country|city|australia|europe|asia|africa|america|antarctica)/.test(t)) return '🌍';
+      if (/(music|song|album|band|symphony|opera|guitar|piano|violin|jazz|rock|theatre|cinema|film|painting|art|sculpture|novel|poet|shakespeare)/.test(t)) return '🎨';
+      if (/(food|pizza|cheese|bread|chocolate|coffee|tea|fruit|banana|apple|honey|cookie|cuisine|dish|spice|wine|beer)/.test(t)) return '🍽️';
+      if (/(sport|olympic|football|soccer|basketball|tennis|cricket|baseball|golf|swimming|cycling|marathon|chess)/.test(t)) return '🏅';
+      if (/(space|moon|mars|planet|star|galaxy|solar|astronomy|telescope|nasa|rocket|satellite|comet|black hole)/.test(t)) return '🚀';
+      if (/(science|physics|chemistry|biology|math|computer|internet|electricity|engine|medicine|vaccine|dna|atom|quantum|technology)/.test(t)) return '🔬';
+      return '📄';
+    }
+
+    // =========================================================================
+    // CUSTOM TRAIL UNLOCK ($1 KO-FI / GOOGLE PLAY STORE HOOK)
+    // =========================================================================
+    function isNativeAppWrapper() {
+      return Boolean(
+        (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) ||
+        window.WikiclixStoreBilling
+      );
+    }
+
+    function isCustomTrailUnlocked() {
+      return safeStorage.getItem(CUSTOM_UNLOCK_STORAGE_KEY) === 'true';
+    }
+
+    function unlockCustomTrails(toastLabel = 'Unlocked') {
+      safeStorage.setItem(CUSTOM_UNLOCK_STORAGE_KEY, 'true');
+      refreshCustomLockUI();
+      showToast(`🎉 Custom Trails ${toastLabel}!`);
+    }
+
+    function refreshCustomLockUI() {
+      const unlocked = isCustomTrailUnlocked();
+      const isStore = isNativeAppWrapper();
+
+      if (unlocked) {
+        el.customLockGate.classList.add('hidden');
+        el.customBuilderContent.classList.remove('hidden');
+        el.tabCustomBtn.textContent = '🎲 Custom Trail';
+      } else {
+        el.customLockGate.classList.remove('hidden');
+        el.customBuilderContent.classList.add('hidden');
+        el.tabCustomBtn.textContent = '🔒 Custom Trail ($1)';
+        if (isStore) {
+          el.webUnlockControls.classList.add('hidden');
+          el.storeUnlockControls.classList.remove('hidden');
+        } else {
+          el.webUnlockControls.classList.remove('hidden');
+          el.storeUnlockControls.classList.add('hidden');
+        }
+      }
+    }
+
+    // =========================================================================
+    // MID-RUN AUTO-SAVE & RECOVERY
+    // =========================================================================
+    function persistActiveSession() {
+      if (!state.isGameActive || state.isGameWon || state.trail.length === 0) return;
+      syncElapsedClock();
+      const payload = {
+        mode: state.mode,
+        dailyDateKey: state.dailyDateKey,
+        startTitle: state.startTitle,
+        targetTitle: state.targetTitle,
+        currentTitle: state.currentTitle,
+        clicks: state.clicks,
+        elapsedSeconds: state.elapsedSeconds,
+        freeBacksUsed: state.freeBacksUsed,
+        trail: state.trail
+      };
+      safeStorage.setItem(ACTIVE_RUN_STORAGE_KEY, JSON.stringify(payload));
+    }
+
+    function clearActiveSession() {
+      safeStorage.removeItem(ACTIVE_RUN_STORAGE_KEY);
+    }
+
+    async function restoreActiveSessionIfAvailable() {
+      try {
+        const raw = safeStorage.getItem(ACTIVE_RUN_STORAGE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (!saved || !saved.currentTitle || !saved.targetTitle || !Array.isArray(saved.trail) || saved.trail.length === 0) {
+          clearActiveSession();
+          return;
+        }
+
+        state.mode = saved.mode || 'daily';
+        state.dailyDateKey = saved.dailyDateKey || getLocalDateKey();
+        state.startTitle = saved.startTitle || saved.trail[0].title;
+        state.targetTitle = saved.targetTitle;
+        state.currentTitle = saved.currentTitle;
+        state.clicks = Number(saved.clicks) || 0;
+        state.elapsedSeconds = Number(saved.elapsedSeconds) || 0;
+        state.accumulatedElapsedMs = state.elapsedSeconds * 1000;
+        state.freeBacksAllowed = 1;
+        state.freeBacksUsed = Number(saved.freeBacksUsed) || 0;
+        state.trail = saved.trail;
+        state.isGameActive = true;
+        state.isGameWon = false;
+
+        el.menuModal.classList.add('hidden');
+        updateHUD();
+        const ok = await navigateToArticle(state.currentTitle, 'restore');
+        if (ok) {
+          startTimer(false);
+          showToast('🧭 Active expedition restored!');
+        }
+      } catch (e) {
+        clearActiveSession();
+      }
+    }
+
+    // =========================================================================
+    // WIKIPEDIA API FETCH & HTML SANITIZER
+    // =========================================================================
+    async function fetchWithTimeout(url, timeoutMs = 10000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        return await fetch(url, {
+          signal: controller.signal,
+          headers: {
+            'Api-User-Agent': 'Wikiclix/1.0 (https://github.com/questfortheweekend/wikiclix)'
+          }
+        });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    function sanitizeWikipediaHtml(rawHtml, currentArticleTitle) {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(`<div>${rawHtml}</div>`, 'text/html');
+      const root = doc.body.firstElementChild;
+
+      root.querySelectorAll('script, style, link, meta, iframe, object, embed, form, input, button, .mw-editsection, sup.reference, .reflist, .navbox, .vertical-navbox, .sistersitebox, .metadata, .ambox, .hatnote, .shortdescription, .mw-empty-elt').forEach(el => el.remove());
+
+      root.querySelectorAll('img').forEach(img => {
+        const src = img.getAttribute('src') || '';
+        if (src.startsWith('//')) {
+          img.setAttribute('src', `https:${src}`);
+        }
+        img.removeAttribute('srcset');
+        img.setAttribute('loading', 'lazy');
+        img.setAttribute('onerror', "this.style.display='none'");
+      });
+
+      const currentNorm = normalizeTitleKey(currentArticleTitle);
+      const targetNorm = normalizeTitleKey(state.targetTitle);
+      let playableCount = 0;
+
+      root.querySelectorAll('a').forEach(a => {
+        const href = a.getAttribute('href') || '';
+        const text = a.textContent || '';
+
+        if (!href.startsWith('/wiki/') || href.includes('#')) {
+          const span = doc.createElement('span');
+          span.className = 'wiki-dead-link';
+          span.textContent = text;
+          a.replaceWith(span);
+          return;
+        }
+
+        let decodedTitle = '';
+        try {
+          decodedTitle = decodeURIComponent(href.slice(6)).replace(/_/g, ' ').trim();
+        } catch (e) {
+          decodedTitle = href.slice(6).replace(/_/g, ' ').trim();
+        }
+
+        const blockedPrefix = /^(File|Image|Category|Help|Portal|Special|Wikipedia|Talk|User|Template|Draft|Module|MediaWiki|TimedText):/i;
+        if (!decodedTitle || blockedPrefix.test(decodedTitle) || normalizeTitleKey(decodedTitle) === currentNorm) {
+          const span = doc.createElement('span');
+          span.className = 'wiki-dead-link';
+          span.textContent = text;
+          a.replaceWith(span);
+          return;
+        }
+
+        playableCount++;
+        a.removeAttribute('href');
+        a.removeAttribute('target');
+        a.removeAttribute('title');
+        a.setAttribute('role', 'button');
+        a.setAttribute('tabindex', '0');
+        a.setAttribute('data-wiki-title', decodedTitle);
+
+        const isGoal = normalizeTitleKey(decodedTitle) === targetNorm;
+        a.className = isGoal ? 'wiki-playable-link wiki-target-link' : 'wiki-playable-link';
+      });
+
+      return {
+        html: root.innerHTML,
+        linkCount: playableCount
+      };
+    }
+
+    async function fetchWikipediaArticle(title) {
+      const cacheKey = normalizeTitleKey(title);
+      if (state.articleCache.has(cacheKey)) {
+        return state.articleCache.get(cacheKey);
+      }
+
+      const params = new URLSearchParams({
+        action: 'parse',
+        page: title,
+        prop: 'text|categories',
+        redirects: '1',
+        disableeditsection: '1',
+        format: 'json',
+        origin: '*'
+      });
+
+      const res = await fetchWithTimeout(`${WIKI_API}?${params.toString()}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (data.error || !data.parse || !data.parse.text) {
+        throw new Error(data.error ? data.error.info : 'Article not found');
+      }
+
+      const resolvedTitle = data.parse.title || title;
+      const rawHtml = data.parse.text['*'] || '';
+      const categories = Array.isArray(data.parse.categories) ? data.parse.categories : [];
+      const isDisambiguation = categories.some(c => /disambiguation/i.test(c['*'] || ''));
+
+      const sanitized = sanitizeWikipediaHtml(rawHtml, resolvedTitle);
+      const result = {
+        title: resolvedTitle,
+        html: sanitized.html,
+        linkCount: sanitized.linkCount,
+        isDisambiguation
+      };
+
+      state.articleCache.set(cacheKey, result);
+      state.articleCache.set(normalizeTitleKey(resolvedTitle), result);
+      return result;
+    }
+
+    async function fetchTargetSummary(title) {
+      const params = new URLSearchParams({
+        action: 'query',
+        titles: title,
+        prop: 'extracts',
+        exintro: '1',
+        explaintext: '1',
+        redirects: '1',
+        format: 'json',
+        origin: '*'
+      });
+      const res = await fetchWithTimeout(`${WIKI_API}?${params.toString()}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      const pages = data?.query?.pages || {};
+      const firstPage = Object.values(pages)[0];
+      return (firstPage && firstPage.extract) ? firstPage.extract : 'No summary available for this destination.';
+    }
+
+    async function searchWikipediaSuggestions(query) {
+      const params = new URLSearchParams({
+        action: 'opensearch',
+        search: query,
+        limit: '6',
+        namespace: '0',
+        format: 'json',
+        origin: '*'
+      });
+      const res = await fetchWithTimeout(`${WIKI_API}?${params.toString()}`, 6000);
+      if (!res.ok) return [];
+      const data = await res.json();
+      return Array.isArray(data[1]) ? data[1] : [];
+    }
+
+    // =========================================================================
+    // PREVIOUS RUNS & DAILY ATTEMPTS (2 DAILY TRIES, 1 FREE BACKTRACK)
+    // =========================================================================
+    function getPreviousRuns() {
+      try {
+        const parsed = JSON.parse(safeStorage.getItem(PREVIOUS_RUNS_STORAGE_KEY) || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveRunRecord(record) {
+      const runs = getPreviousRuns();
+      runs.unshift(record);
+      safeStorage.setItem(PREVIOUS_RUNS_STORAGE_KEY, JSON.stringify(runs.slice(0, 60)));
+    }
+
+    function getDailyAttemptsUsed(dateKey = getLocalDateKey()) {
+      const runs = getPreviousRuns();
+      return runs.filter(r => r.mode === 'daily' && r.dateKey === dateKey).length;
+    }
+
+    function refreshDailyMenuCard() {
+      const todayKey = getLocalDateKey();
+      const pair = getDailyExpeditionPair(todayKey);
+      const used = getDailyAttemptsUsed(todayKey);
+      const maxTries = 2;
+      const remaining = Math.max(0, maxTries - used);
+
+      el.dailyDateLabel.textContent = `Daily Expedition • ${formatDisplayDate(todayKey)}`;
+      el.dailyStartDisplay.textContent = pair.start;
+      el.dailyTargetDisplay.textContent = pair.target;
+      el.dailyAttemptsBadge.textContent = `${remaining}/${maxTries} tries left`;
+
+      if (remaining === 0) {
+        el.dailyAttemptsBadge.className = 'bg-[#FCEAE3] text-[#A63E1B] border border-[#EAB8A5] font-extrabold px-2.5 py-0.5 rounded-full';
+        el.startDailyBtn.disabled = true;
+        el.startDailyBtn.textContent = 'Daily Tries Used Today';
+        el.dailyLimitNote.classList.remove('hidden');
+      } else {
+        el.dailyAttemptsBadge.className = 'bg-[#E5EFE8] text-[#234A35] border border-[#B2CEBD] font-extrabold px-2.5 py-0.5 rounded-full';
+        el.startDailyBtn.disabled = false;
+        el.startDailyBtn.textContent = used > 0
+          ? `Retry Daily Expedition (${remaining} left) ➔`
+          : 'Start Daily Expedition ➔';
+        el.dailyLimitNote.classList.add('hidden');
+      }
+
+      renderPreviousRunsList();
+    }
+
+    function renderPreviousRunsList() {
+      const runs = getPreviousRuns();
+      const bestScore = runs
+        .filter(r => r.status === 'won')
+        .reduce((max, r) => Math.max(max, Number(r.score) || 0), 0);
+      el.bestScoreBadge.textContent = bestScore > 0 ? `⭐ ${bestScore}` : '⭐ —';
+
+      if (runs.length === 0) {
+        el.previousRunsList.innerHTML = `
+          <div class="px-3 py-4 text-center text-xs font-semibold text-[#7A6A58]">
+            No runs yet — finish or end a trail to log it here!
+          </div>
+        `;
+        return;
+      }
+
+      el.previousRunsList.innerHTML = runs.slice(0, 15).map(run => {
+        const won = run.status === 'won';
+        const modeTag = run.mode === 'daily' ? '🏆 Daily' : '🎲 Custom';
+        const scoreTag = won ? `${run.score} pts` : 'Ended';
+        const badgeClass = won
+          ? 'bg-[#E5EFE8] text-[#234A35] border-[#B2CEBD]'
+          : 'bg-[#FCEAE3] text-[#A63E1B] border-[#EAB8A5]';
+        return `
+          <div class="px-3 py-2 flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <div class="font-bold text-[#241E18] truncate">${escapeHtml(run.start)} ➔ ${escapeHtml(run.target)}</div>
+              <div class="text-[10px] text-[#6B5E50] mt-0.5">${modeTag} • ${escapeHtml(formatDisplayDate(run.dateKey))} • ${run.clicks} clicks • ${formatTime(run.seconds)}</div>
+            </div>
+            <span class="shrink-0 border font-extrabold text-[10px] px-2 py-0.5 rounded-full ${badgeClass}">${scoreTag}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // HUD & TIMER MANAGEMENT (FAIR PAUSE ON BACKGROUND / PHONE LOCK)
+    // =========================================================================
+    function syncElapsedClock() {
+      if (state.isGameActive && !state.isGameWon && !state.isTimerPaused && state.activeSegmentStartMs !== null) {
+        const totalMs = state.accumulatedElapsedMs + (Date.now() - state.activeSegmentStartMs);
+        state.elapsedSeconds = Math.floor(totalMs / 1000);
+      }
+    }
+
+    function updateHUD() {
+      syncElapsedClock();
+      el.modeBadge.textContent = state.mode === 'daily'
+        ? `Daily Trail • ${formatDisplayDate(state.dailyDateKey)}`
+        : 'Custom Trail';
+      el.hudClicks.textContent = String(state.clicks);
+      el.hudTimer.textContent = state.isTimerPaused
+        ? `${formatTime(state.elapsedSeconds)} ⏸`
+        : formatTime(state.elapsedSeconds);
+      el.hudScore.textContent = String(calculateCurrentScore());
+      el.hudStartTitle.textContent = state.startTitle || '—';
+      el.hudTargetTitle.textContent = state.targetTitle || '—';
+      el.trailCountPill.textContent = String(Math.max(0, state.trail.length - 1));
+
+      const canBack = state.isGameActive && !state.isGameWon && !state.isNavigating && state.trail.length > 1;
+      el.backStepBtn.disabled = !canBack;
+
+      const freeRemaining = Math.max(0, state.freeBacksAllowed - state.freeBacksUsed);
+      if (state.isDeadEndPage && canBack) {
+        el.backCostBadge.textContent = 'DEAD END FREE';
+        el.backCostBadge.className = 'bg-[#3B6E52] text-[#FAF6EE] text-[9px] font-extrabold px-1.5 py-0.5 rounded-md uppercase';
+      } else if (freeRemaining > 0) {
+        el.backCostBadge.textContent = state.freeBacksAllowed > 1 ? `FREE (${freeRemaining})` : 'FREE';
+        el.backCostBadge.className = 'bg-[#3B6E52] text-[#FAF6EE] text-[9px] font-extrabold px-1.5 py-0.5 rounded-md uppercase';
+      } else {
+        el.backCostBadge.textContent = '+1 CLICK';
+        el.backCostBadge.className = 'bg-[#C25934] text-[#FAF6EE] text-[9px] font-extrabold px-1.5 py-0.5 rounded-md uppercase';
+      }
+    }
+
+    function startTimer(resetClock = true) {
+      stopTimer();
+      if (resetClock) {
+        state.accumulatedElapsedMs = 0;
+        state.elapsedSeconds = 0;
+      }
+      state.isTimerPaused = false;
+      state.activeSegmentStartMs = Date.now();
+      state.timerInterval = setInterval(() => {
+        if (!state.isGameActive || state.isGameWon || state.isTimerPaused) return;
+        updateHUD();
+      }, 500);
+    }
+
+    function pauseTimer() {
+      if (!state.isGameActive || state.isGameWon || state.isTimerPaused) return;
+      if (state.activeSegmentStartMs !== null) {
+        state.accumulatedElapsedMs += (Date.now() - state.activeSegmentStartMs);
+        state.activeSegmentStartMs = null;
+      }
+      state.isTimerPaused = true;
+      updateHUD();
+    }
+
+    function resumeTimer() {
+      if (!state.isGameActive || state.isGameWon || !state.isTimerPaused) return;
+      state.isTimerPaused = false;
+      state.activeSegmentStartMs = Date.now();
+      updateHUD();
+    }
+
+    function stopTimer() {
+      syncElapsedClock();
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+      state.activeSegmentStartMs = null;
+      state.isTimerPaused = false;
+    }
+
+    // =========================================================================
+    // EXPEDITION GAMEPLAY FLOW
+    // =========================================================================
+    async function startExpedition(mode, startTitle, targetTitle, dateKey = getLocalDateKey()) {
+      if (state.isNavigating) return;
+
+      const cleanStart = String(startTitle || '').trim();
+      const cleanTarget = String(targetTitle || '').trim();
+      if (!cleanStart || !cleanTarget) {
+        showToast('Please pick both a Start and Target article.');
+        return;
+      }
+      if (cleanStart.toLowerCase() === cleanTarget.toLowerCase()) {
+        showToast('Start and Target must be different articles!');
+        return;
+      }
+
+      state.mode = mode;
+      state.dailyDateKey = dateKey;
+      state.startTitle = cleanStart;
+      state.targetTitle = cleanTarget;
+      state.currentTitle = cleanStart;
+      state.clicks = 0;
+      state.elapsedSeconds = 0;
+      state.accumulatedElapsedMs = 0;
+      state.isGameActive = true;
+      state.isGameWon = false;
+      state.isDeadEndPage = false;
+      state.freeBacksAllowed = 1;
+      state.freeBacksUsed = 0;
+      state.trail = [];
+      state.articleCache.clear();
+
+      el.menuModal.classList.add('hidden');
+      el.victoryModal.classList.add('hidden');
+      closeFindBar();
+      updateHUD();
+
+      const ok = await navigateToArticle(cleanStart, 'start');
+      if (ok) {
+        startTimer(true);
+      }
+    }
+
+    async function navigateToArticle(title, stepType = 'step') {
+      if (state.isNavigating) return false;
+      state.isNavigating = true;
+      state.lastFailedTitle = title;
+      updateHUD();
+
+      el.articleLoader.classList.remove('hidden');
+      el.articleError.classList.add('hidden');
+
+      try {
+        let article = await fetchWikipediaArticle(title);
+
+        // Disambiguation Auto-Guard on Daily Starting Article
+        if (stepType === 'start' && state.mode === 'daily' && article.isDisambiguation) {
+          for (let offset = 1; offset <= 5; offset++) {
+            const altPair = getDailyExpeditionPair(state.dailyDateKey, offset);
+            const candidate = await fetchWikipediaArticle(altPair.start);
+            if (!candidate.isDisambiguation && candidate.linkCount > 0) {
+              state.startTitle = candidate.title;
+              state.targetTitle = altPair.target;
+              article = candidate;
+              break;
+            }
+          }
+        }
+
+        if (stepType === 'start') {
+          state.startTitle = article.title;
+        }
+        state.currentTitle = article.title;
+
+        const isWin = normalizeTitleKey(article.title) === normalizeTitleKey(state.targetTitle);
+        state.isDeadEndPage = !isWin && article.linkCount === 0;
+        const emoji = stepType === 'start'
+          ? '🚩'
+          : (isWin ? '🎯' : classifyTopicEmoji(article.title));
+
+        if (stepType !== 'back' && stepType !== 'restore') {
+          state.trail.push({
+            title: article.title,
+            type: isWin ? 'win' : stepType,
+            emoji
+          });
+        }
+
+        const stepNum = Math.max(0, state.trail.length - 1);
+        el.articleStepLabel.textContent = stepNum === 0
+          ? 'Step 0 • Starting Point'
+          : (isWin ? `Step ${stepNum} • Destination Reached!` : `Step ${stepNum} • En Route`);
+        el.articleEmojiBadge.textContent = emoji;
+        el.articleTitle.textContent = article.title;
+        el.articleSubtitle.textContent = isWin
+          ? `You arrived at ${state.targetTitle}!`
+          : (state.isDeadEndPage
+              ? '⚠️ Dead-end page (0 links) — use Back for free!'
+              : (article.isDisambiguation
+                  ? `🔀 Disambiguation hub — pick a specific topic toward ${state.targetTitle}`
+                  : `Goal: Reach ${state.targetTitle}`));
+        el.articleBody.innerHTML = article.linkCount > 0
+          ? article.html
+          : `${article.html}<div class="mt-4 p-4 rounded-2xl bg-[#FCEAE3] border border-[#EAB8A5] text-xs font-bold text-[#8C3B1D] text-center">⚠️ This Wikipedia page has no playable outbound links. Tap <strong>↩️ Back</strong> at the top to step back for free!</div>`;
+
+        el.articleScrollPane.scrollTop = 0;
+        closeFindBar();
+
+        if (isWin) {
+          handleExpeditionVictory();
+        } else {
+          persistActiveSession();
+        }
+        return true;
+      } catch (err) {
+        const isOffline = navigator.onLine === false || err.name === 'AbortError';
+        el.articleErrorMsg.textContent = isOffline
+          ? 'No connection or Wikipedia timed out — check your signal and tap Retry.'
+          : `Could not load "${title}". Tap Retry or step back to continue.`;
+        el.articleError.classList.remove('hidden');
+        return false;
+      } finally {
+        state.isNavigating = false;
+        el.articleLoader.classList.add('hidden');
+        updateHUD();
+      }
+    }
+
+    async function handleBackStep() {
+      if (!state.isGameActive || state.isGameWon || state.isNavigating || state.trail.length <= 1) return;
+
+      const isDeadEndRescue = state.isDeadEndPage;
+      const freeRemaining = Math.max(0, state.freeBacksAllowed - state.freeBacksUsed);
+
+      if (!isDeadEndRescue) {
+        if (freeRemaining > 0) {
+          state.freeBacksUsed++;
+          showToast('↩️ Free backtrack used!');
+        } else {
+          state.clicks++;
+          showToast('↩️ Backtrack (+1 click)');
+        }
+      } else {
+        showToast('🛡️ Dead-end rescue: Free step back!');
+      }
+
+      state.trail.pop();
+      const prevStep = state.trail[state.trail.length - 1];
+      prevStep.type = prevStep === state.trail[0] ? 'start' : 'back';
+      await navigateToArticle(prevStep.title, 'back');
+    }
+
+    function handleExpeditionVictory() {
+      state.isGameWon = true;
+      state.isGameActive = false;
+      clearActiveSession();
+      stopTimer();
+      updateHUD();
+
+      const finalScore = calculateCurrentScore();
+      const emojiChain = state.trail.map(s => s.emoji).join(' ➔ ');
+
+      saveRunRecord({
+        mode: state.mode,
+        dateKey: state.dailyDateKey || getLocalDateKey(),
+        start: state.startTitle,
+        target: state.targetTitle,
+        clicks: state.clicks,
+        seconds: state.elapsedSeconds,
+        score: finalScore,
+        status: 'won',
+        emojis: emojiChain
+      });
+
+      el.winRankBadge.textContent = getRankBadge(state.clicks, finalScore);
+      el.winStartText.textContent = state.startTitle;
+      el.winTargetText.textContent = state.targetTitle;
+      el.winClicks.textContent = String(state.clicks);
+      el.winTime.textContent = formatTime(state.elapsedSeconds);
+      el.winScore.textContent = String(finalScore);
+      el.winEmojiTrail.textContent = emojiChain;
+
+      if (state.mode === 'daily') {
+        const used = getDailyAttemptsUsed(state.dailyDateKey);
+        const left = Math.max(0, 2 - used);
+        el.winDailyBanner.classList.remove('hidden');
+        el.winDailyMsg.textContent = 'Logged in Previous Runs!';
+        el.winDailyAttemptsLeft.textContent = `${left}/2 left`;
+      } else {
+        el.winDailyBanner.classList.add('hidden');
+      }
+
+      refreshDailyMenuCard();
+      el.victoryModal.classList.remove('hidden');
+      launchMinesweeperCelebration();
+    }
+
+    function buildShareSummaryText(isCompleted = true) {
+      const emojiChain = state.trail.map(s => s.emoji).join(' ➔ ');
+      const header = state.mode === 'daily'
+        ? `Wikiclix Daily (${formatDisplayDate(state.dailyDateKey)})`
+        : 'Wikiclix Custom Trail';
+      const statusLine = isCompleted
+        ? `🚩 ${state.startTitle} ➔ 🎯 ${state.targetTitle}\n✨ ${state.clicks} clicks • ⏱️ ${formatTime(state.elapsedSeconds)} • 🏆 ${calculateCurrentScore()} pts`
+        : `🚩 ${state.startTitle} ➔ 🎯 ${state.targetTitle}\n🏳️ Ended at ${state.currentTitle} (${state.clicks} clicks • ${formatTime(state.elapsedSeconds)})`;
+      return `${header}\n${statusLine}\n${emojiChain}`;
+    }
+
+    async function copyShareText(text) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          showToast('📋 Copied trail summary to clipboard!');
+          return;
+        }
+      } catch (e) {
+        // Fallback below
+      }
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('📋 Copied trail summary!');
+    }
+
+    function abandonCurrentRun(shareBeforeQuit = false) {
+      if (state.isGameActive && !state.isGameWon) {
+        stopTimer();
+        clearActiveSession();
+        const emojiChain = state.trail.map(s => s.emoji).join(' ➔ ');
+        saveRunRecord({
+          mode: state.mode,
+          dateKey: state.dailyDateKey || getLocalDateKey(),
+          start: state.startTitle,
+          target: state.targetTitle,
+          clicks: state.clicks,
+          seconds: state.elapsedSeconds,
+          score: 0,
+          status: 'abandoned',
+          emojis: emojiChain
+        });
+        if (shareBeforeQuit) {
+          copyShareText(buildShareSummaryText(false));
+        }
+      }
+      state.isGameActive = false;
+      state.isGameWon = false;
+      el.quitWarningModal.classList.add('hidden');
+      refreshDailyMenuCard();
+      el.menuModal.classList.remove('hidden');
+      updateHUD();
+    }
+
+    // =========================================================================
+    // IN-PAGE FIND BAR
+    // =========================================================================
+    function clearFindHighlights() {
+      el.articleBody.querySelectorAll('mark.find-highlight').forEach(mark => {
+        const parent = mark.parentNode;
+        if (parent) {
+          parent.replaceChild(document.createTextNode(mark.textContent), mark);
+          parent.normalize();
+        }
+      });
+      state.findMatches = [];
+      state.findIndex = -1;
+      el.findCount.textContent = '0/0';
+    }
+
+    function runInPageFind(query) {
+      clearFindHighlights();
+      const term = String(query || '').trim();
+      if (term.length < 2) return;
+
+      const walker = document.createTreeWalker(el.articleBody, NodeFilter.SHOW_TEXT, null);
+      const textNodes = [];
+      let node;
+      while ((node = walker.nextNode())) {
+        if (node.nodeValue && node.nodeValue.toLowerCase().includes(term.toLowerCase())) {
+          textNodes.push(node);
+        }
+      }
+
+      const escapedTerm = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const regex = new RegExp(`(${escapedTerm})`, 'gi');
+
+      textNodes.forEach(tNode => {
+        const parts = tNode.nodeValue.split(regex);
+        if (parts.length <= 1) return;
+        const frag = document.createDocumentFragment();
+        parts.forEach(part => {
+          if (part.toLowerCase() === term.toLowerCase()) {
+            const mark = document.createElement('mark');
+            mark.className = 'find-highlight';
+            mark.textContent = part;
+            frag.appendChild(mark);
+            state.findMatches.push(mark);
+          } else {
+            frag.appendChild(document.createTextNode(part));
+          }
+        });
+        tNode.parentNode.replaceChild(frag, tNode);
+      });
+
+      if (state.findMatches.length > 0) {
+        jumpToFindMatch(0);
+      }
+    }
+
+    function jumpToFindMatch(index) {
+      if (state.findMatches.length === 0) return;
+      state.findMatches.forEach(m => m.classList.remove('active-match'));
+      state.findIndex = (index + state.findMatches.length) % state.findMatches.length;
+      const active = state.findMatches[state.findIndex];
+      active.classList.add('active-match');
+      active.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.findCount.textContent = `${state.findIndex + 1}/${state.findMatches.length}`;
+    }
+
+    function closeFindBar() {
+      el.findBar.classList.add('hidden');
+      el.findInput.value = '';
+      clearFindHighlights();
+    }
+
+    // =========================================================================
+    // TRAIL DRAWER & TARGET BRIEFING
+    // =========================================================================
+    function renderTrailModal() {
+      el.trailEmojiStrip.textContent = state.trail.length > 0
+        ? state.trail.map(s => s.emoji).join(' ➔ ')
+        : '🚩';
+
+      if (state.trail.length === 0) {
+        el.trailHistoryList.innerHTML = '<div class="text-xs text-center text-[#6B5E50] py-4">Start an expedition to build your trail.</div>';
+        return;
+      }
+
+      el.trailHistoryList.innerHTML = state.trail.map((step, idx) => `
+        <div class="bg-[#FCF9F2] border border-[#D8C9AE] rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-base shrink-0">${step.emoji}</span>
+            <span class="font-bold text-[#241E18] truncate">${escapeHtml(step.title)}</span>
+          </div>
+          <span class="text-[10px] font-extrabold uppercase text-[#7A6A58] shrink-0">
+            ${idx === 0 ? 'Start' : `Step ${idx}`}
+          </span>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // FAST CACHED-SPRITE MINESWEEPER VICTORY CELEBRATION
+    // =========================================================================
+    const tileSpriteCache = new Map();
+    function getCachedTileSprite(emoji, size) {
+      const key = `${emoji}-${size}`;
+      if (tileSpriteCache.has(key)) return tileSpriteCache.get(key);
+
+      const off = document.createElement('canvas');
+      off.width = size;
+      off.height = size;
+      const octx = off.getContext('2d');
+
+      octx.fillStyle = '#FCF9F2';
+      octx.strokeStyle = '#D99B26';
+      octx.lineWidth = 2;
+      octx.beginPath();
+      octx.roundRect(1, 1, size - 2, size - 2, 8);
+      octx.fill();
+      octx.stroke();
+
+      octx.font = `${Math.floor(size * 0.56)}px sans-serif`;
+      octx.textAlign = 'center';
+      octx.textBaseline = 'middle';
+      octx.fillText(emoji, size / 2, size / 2 + 1);
+
+      tileSpriteCache.set(key, off);
+      return off;
+    }
+
+    function launchMinesweeperCelebration() {
+      const canvas = el.confettiCanvas;
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      canvas.classList.remove('hidden');
+
+      const tileSize = 42;
+      const cols = Math.ceil(canvas.width / tileSize);
+      const rows = Math.ceil(canvas.height / tileSize);
+      const emojis = state.trail.length > 0
+        ? state.trail.map(t => t.emoji)
+        : ['🚩', '🏛️', '🌍', '🚀', '🎯'];
+
+      const tiles = [];
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const emoji = emojis[(r + c) % emojis.length];
+          tiles.push({
+            x: c * tileSize,
+            y: r * tileSize,
+            vx: (Math.random() - 0.5) * 4.5,
+            vy: -(Math.random() * 4 + 2),
+            rot: 0,
+            vrot: (Math.random() - 0.5) * 0.14,
+            delay: (r * 0.012) + (c * 0.008),
+            sprite: getCachedTileSprite(emoji, tileSize)
+          });
+        }
+      }
+
+      let startTime = performance.now();
+      let lastFrame = startTime;
+
+      function frame(now) {
+        const elapsed = (now - startTime) / 1000;
+        const dt = Math.min(0.05, (now - lastFrame) / 1000) * 60;
+        lastFrame = now;
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let activeCount = 0;
+
+        for (let i = 0; i < tiles.length; i++) {
+          const t = tiles[i];
+          if (elapsed > t.delay) {
+            t.vy += 0.65 * dt;
+            t.x += t.vx * dt;
+            t.y += t.vy * dt;
+            t.rot += t.vrot * dt;
+          }
+          if (t.y < canvas.height + tileSize) {
+            activeCount++;
+            ctx.save();
+            ctx.translate(t.x + tileSize / 2, t.y + tileSize / 2);
+            ctx.rotate(t.rot);
+            ctx.drawImage(t.sprite, -tileSize / 2, -tileSize / 2);
+            ctx.restore();
+          }
+        }
+
+        if (activeCount > 0 && elapsed < 3.2) {
+          requestAnimationFrame(frame);
+        } else {
+          canvas.classList.add('hidden');
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+
+      requestAnimationFrame(frame);
+    }
+
+    // =========================================================================
+    // EVENT BINDINGS
+    // =========================================================================
+    function bindEvents() {
+      document.querySelectorAll('[data-clix-fidget]').forEach(btn => {
+        btn.addEventListener('click', () => playClixSound());
+      });
+
+      el.openMenuBtn.addEventListener('click', () => {
+        if (state.isGameActive && !state.isGameWon) {
+          el.quitWarningModal.classList.remove('hidden');
+        } else {
+          refreshDailyMenuCard();
+          el.menuModal.classList.remove('hidden');
+        }
+      });
+
+      el.menuBtn.addEventListener('click', () => {
+        if (state.isGameActive && !state.isGameWon) {
+          el.closeMenuBtn.classList.remove('hidden');
+        } else {
+          el.closeMenuBtn.classList.add('hidden');
+        }
+        refreshDailyMenuCard();
+        el.menuModal.classList.remove('hidden');
+      });
+
+      el.closeMenuBtn.addEventListener('click', () => {
+        el.menuModal.classList.add('hidden');
+      });
+
+      el.tabDailyBtn.addEventListener('click', () => {
+        el.tabDailyBtn.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition bg-[#C25934] text-[#FAF6EE] shadow-xs';
+        el.tabCustomBtn.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition text-[#4A3E32] hover:text-[#1F1913]';
+        el.dailyTabPanel.classList.remove('hidden');
+        el.customTabPanel.classList.add('hidden');
+      });
+
+      el.tabCustomBtn.addEventListener('click', () => {
+        el.tabCustomBtn.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition bg-[#3B6E52] text-[#FAF6EE] shadow-xs';
+        el.tabDailyBtn.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition text-[#4A3E32] hover:text-[#1F1913]';
+        el.customTabPanel.classList.remove('hidden');
+        el.dailyTabPanel.classList.add('hidden');
+      });
+
+      el.startDailyBtn.addEventListener('click', () => {
+        const todayKey = getLocalDateKey();
+        const pair = getDailyExpeditionPair(todayKey);
+        startExpedition('daily', pair.start, pair.target, todayKey);
+      });
+
+      el.redeemUnlockCodeBtn.addEventListener('click', () => {
+        const entered = String(el.customUnlockCodeInput.value || '').trim().toUpperCase();
+        if (!entered) {
+          showToast('Enter your supporter code from Ko-fi.');
+          return;
+        }
+        if (VALID_SUPPORTER_CODES.has(entered)) {
+          unlockCustomTrails('Unlocked forever');
+        } else {
+          showToast('Invalid code — check your Ko-fi thank-you message!');
+        }
+      });
+
+      el.customUnlockCodeInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          el.redeemUnlockCodeBtn.click();
+        }
+      });
+
+      el.iapPurchaseBtn.addEventListener('click', () => {
+        if (window.WikiclixStoreBilling && typeof window.WikiclixStoreBilling.purchaseCustomTrails === 'function') {
+          window.WikiclixStoreBilling.purchaseCustomTrails(() => unlockCustomTrails('Unlocked via Google Play'));
+        } else {
+          showToast('Google Play Billing connects when packaged as an Android app.');
+        }
+      });
+
+      el.iapRestoreBtn.addEventListener('click', () => {
+        if (window.WikiclixStoreBilling && typeof window.WikiclixStoreBilling.restorePurchases === 'function') {
+          window.WikiclixStoreBilling.restorePurchases((restored) => {
+            if (restored) {
+              unlockCustomTrails('Restored from Google Play');
+            } else {
+              showToast('No previous purchase found on this Google account.');
+            }
+          });
+        } else {
+          showToast('Restore Purchase connects when packaged as an Android app.');
+        }
+      });
+
+      el.randomPairBtn.addEventListener('click', () => {
+        const pair = getRandomCuratedPair();
+        el.customStartInput.value = pair.start;
+        el.customTargetInput.value = pair.target;
+      });
+
+      let startSearchTimeout = null;
+      el.customStartInput.addEventListener('input', () => {
+        clearTimeout(startSearchTimeout);
+        const q = el.customStartInput.value.trim();
+        if (q.length < 2) {
+          el.startSuggestions.classList.add('hidden');
+          return;
+        }
+        startSearchTimeout = setTimeout(async () => {
+          try {
+            const results = await searchWikipediaSuggestions(q);
+            if (results.length === 0) {
+              el.startSuggestions.classList.add('hidden');
+              return;
+            }
+            el.startSuggestions.innerHTML = results.map(r => `
+              <button type="button" class="w-full text-left px-3 py-2 text-xs font-semibold hover:bg-[#EFE5D1]">${escapeHtml(r)}</button>
+            `).join('');
+            el.startSuggestions.classList.remove('hidden');
+            el.startSuggestions.querySelectorAll('button').forEach(btn => {
+              btn.addEventListener('click', () => {
+                el.customStartInput.value = btn.textContent;
+                el.startSuggestions.classList.add('hidden');
+              });
+            });
+          } catch (e) {
+            el.startSuggestions.classList.add('hidden');
+          }
+        }, 250);
+      });
+
+      let targetSearchTimeout = null;
+      el.customTargetInput.addEventListener('input', () => {
+        clearTimeout(targetSearchTimeout);
+        const q = el.customTargetInput.value.trim();
+        if (q.length < 2) {
+          el.targetSuggestions.classList.add('hidden');
+          return;
+        }
+        targetSearchTimeout = setTimeout(async () => {
+          try {
+            const results = await searchWikipediaSuggestions(q);
+            if (results.length === 0) {
+              el.targetSuggestions.classList.add('hidden');
+              return;
+            }
+            el.targetSuggestions.innerHTML = results.map(r => `
+              <button type="button" class="w-full text-left px-3 py-2 text-xs font-semibold hover:bg-[#EFE5D1]">${escapeHtml(r)}</button>
+            `).join('');
+            el.targetSuggestions.classList.remove('hidden');
+            el.targetSuggestions.querySelectorAll('button').forEach(btn => {
+              btn.addEventListener('click', () => {
+                el.customTargetInput.value = btn.textContent;
+                el.targetSuggestions.classList.add('hidden');
+              });
+            });
+          } catch (e) {
+            el.targetSuggestions.classList.add('hidden');
+          }
+        }, 250);
+      });
+
+      el.startCustomBtn.addEventListener('click', () => {
+        if (!isCustomTrailUnlocked()) {
+          showToast('🔒 Unlock Custom Trails ($1) first!');
+          return;
+        }
+        startExpedition('custom', el.customStartInput.value, el.customTargetInput.value);
+      });
+
+      el.articleBody.addEventListener('click', (e) => {
+        const link = e.target.closest('a.wiki-playable-link');
+        if (!link) return;
+        e.preventDefault();
+        if (!state.isGameActive || state.isGameWon || state.isNavigating) return;
+
+        const nextTitle = link.getAttribute('data-wiki-title');
+        if (!nextTitle) return;
+
+        playClixSound();
+        state.clicks++;
+        navigateToArticle(nextTitle, 'step');
+      });
+
+      el.backStepBtn.addEventListener('click', () => handleBackStep());
+      el.errorBackBtn.addEventListener('click', () => handleBackStep());
+      el.errorRetryBtn.addEventListener('click', () => {
+        if (state.lastFailedTitle) {
+          navigateToArticle(state.lastFailedTitle, state.trail.length === 0 ? 'start' : 'step');
+        }
+      });
+
+      el.peekTargetBtn.addEventListener('click', async () => {
+        if (!state.targetTitle) return;
+        el.peekTitle.textContent = state.targetTitle;
+        el.peekSummary.textContent = 'Loading destination summary...';
+        el.peekModal.classList.remove('hidden');
+        try {
+          const summary = await fetchTargetSummary(state.targetTitle);
+          el.peekSummary.textContent = summary;
+        } catch (e) {
+          el.peekSummary.textContent = 'Unable to load destination summary right now.';
+        }
+      });
+      el.closePeekBtn.addEventListener('click', () => el.peekModal.classList.add('hidden'));
+
+      el.openTrailBtn.addEventListener('click', () => {
+        renderTrailModal();
+        el.trailModal.classList.remove('hidden');
+      });
+      el.closeTrailBtn.addEventListener('click', () => el.trailModal.classList.add('hidden'));
+
+      el.toggleFindBtn.addEventListener('click', () => {
+        if (el.findBar.classList.contains('hidden')) {
+          el.findBar.classList.remove('hidden');
+          el.findInput.focus();
+        } else {
+          closeFindBar();
+        }
+      });
+      el.closeFindBtn.addEventListener('click', () => closeFindBar());
+      el.findInput.addEventListener('input', () => runInPageFind(el.findInput.value));
+      el.findPrevBtn.addEventListener('click', () => jumpToFindMatch(state.findIndex - 1));
+      el.findNextBtn.addEventListener('click', () => jumpToFindMatch(state.findIndex + 1));
+
+      el.copyResultBtn.addEventListener('click', () => {
+        copyShareText(buildShareSummaryText(true));
+      });
+      el.playAgainMenuBtn.addEventListener('click', () => {
+        el.victoryModal.classList.add('hidden');
+        refreshDailyMenuCard();
+        el.menuModal.classList.remove('hidden');
+      });
+
+      el.cancelQuitXBtn.addEventListener('click', () => el.quitWarningModal.classList.add('hidden'));
+      el.keepPlayingBtn.addEventListener('click', () => el.quitWarningModal.classList.add('hidden'));
+      el.shareQuitBtn.addEventListener('click', () => abandonCurrentRun(true));
+      el.confirmQuitBtn.addEventListener('click', () => abandonCurrentRun(false));
+
+      el.footerAboutBtn.addEventListener('click', () => el.aboutModal.classList.remove('hidden'));
+      el.closeAboutBtn.addEventListener('click', () => el.aboutModal.classList.add('hidden'));
+      el.doneAboutBtn.addEventListener('click', () => el.aboutModal.classList.add('hidden'));
+
+      // Smart Web App Install Prompt (Desktop Chrome/Edge, Android & iOS Safari)
+      let deferredInstallPrompt = null;
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      const isIosDevice = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+
+      if (!isStandalone && !isNativeAppWrapper() && el.installAppBtn) {
+        if (isIosDevice) {
+          el.installAppBtn.classList.remove('hidden');
+        }
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredInstallPrompt = e;
+          el.installAppBtn.classList.remove('hidden');
+        });
+        window.addEventListener('appinstalled', () => {
+          deferredInstallPrompt = null;
+          el.installAppBtn.classList.add('hidden');
+          showToast('📲 Wikiclix installed to your device!');
+        });
+        el.installAppBtn.addEventListener('click', async () => {
+          if (deferredInstallPrompt) {
+            deferredInstallPrompt.prompt();
+            const choice = await deferredInstallPrompt.userChoice;
+            if (choice && choice.outcome === 'accepted') {
+              el.installAppBtn.classList.add('hidden');
+            }
+            deferredInstallPrompt = null;
+          } else if (isIosDevice) {
+            showToast('📲 Tap Share ⬆️ at the bottom, then "Add to Home Screen"!', 4200);
+          } else {
+            showToast('📲 Use your browser menu (⋮) → "Install Wikiclix"!', 3600);
+          }
+        });
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (!state.isGameActive || state.isGameWon) return;
+        if (document.hidden) {
+          pauseTimer();
+        } else {
+          resumeTimer();
+          showToast('▶️ Timer resumed', 1400);
+        }
+      });
+
+      const syncNetworkBanner = () => {
+        if (!el.offlineBanner) return;
+        if (navigator.onLine === false) {
+          el.offlineBanner.classList.remove('hidden');
+        } else {
+          el.offlineBanner.classList.add('hidden');
+        }
+      };
+      window.addEventListener('offline', () => {
+        syncNetworkBanner();
+        showToast('📡 Connection lost — offline mode');
+      });
+      window.addEventListener('online', () => {
+        syncNetworkBanner();
+        showToast('🟢 Back online!');
+      });
+      syncNetworkBanner();
+
+      window.history.pushState({ wikiclixGuard: true }, '');
+      window.addEventListener('popstate', () => {
+        if (state.isGameActive && !state.isGameWon) {
+          window.history.pushState({ wikiclixGuard: true }, '');
+          el.quitWarningModal.classList.remove('hidden');
+        }
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      bindEvents();
+      refreshCustomLockUI();
+      refreshDailyMenuCard();
+      await restoreActiveSessionIfAvailable();
+    });
+  </script>
+</body>
+</html>
